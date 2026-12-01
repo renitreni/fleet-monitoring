@@ -79,6 +79,13 @@ Route::get('/', function (TripStandings $standings) {
     ]);
 })->name('home');
 
+Route::get('/ads.txt', function () {
+    $client = config('services.adsense.client_id');
+    abort_unless($client, 404);
+
+    return response('google.com, '.str_replace('ca-', '', $client).', DIRECT, f08c47fec0942fa0'."\n", 200, ['Content-Type' => 'text/plain']);
+})->name('ads.txt');
+
 Route::get('/routes', [RouteCatalogController::class, 'index'])->middleware(PrivateTripResponse::class)->name('routes.index');
 Route::get('/routes/{trip}', [RouteCatalogController::class, 'show'])->middleware(PrivateTripResponse::class)->name('routes.show');
 Route::get('/blog', [BlogController::class, 'index'])->middleware('cache.public')->name('blog.index');

@@ -39,6 +39,11 @@
         })();
     </script>
 
+    @if (config('services.adsense.client_id'))
+        <meta name="adsense-client" content="{{ config('services.adsense.client_id') }}">
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ config('services.adsense.client_id') }}" crossorigin="anonymous"></script>
+    @endif
+
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.jsx'])
 </head>
