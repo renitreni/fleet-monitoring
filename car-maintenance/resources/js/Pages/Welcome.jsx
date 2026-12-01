@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import TripLeaderboard from '@/Components/TripLeaderboard';
 import RoutePreview from '@/Components/RoutePreview';
@@ -12,6 +13,54 @@ const Arrow = () => (
     </svg>
 );
 
+const OilDropIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+        <path
+            d="M12 3.5s6 6.3 6 10.9a6 6 0 1 1-12 0c0-4.6 6-10.9 6-10.9Z"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+        />
+    </svg>
+);
+
+const GaugeIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+        <path d="M4.5 15a7.5 7.5 0 1 1 15 0" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="m12 15 3.8-3.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="12" cy="15" r="1.5" fill="currentColor" />
+    </svg>
+);
+
+const SparkIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+        <path
+            d="m12 4 1.9 4.8L18.5 10l-4.6 1.2L12 16l-1.9-4.8L5.5 10l4.6-1.2L12 4Z"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+        />
+    </svg>
+);
+
+const MenuIcon = ({ open }) => (
+    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+        {open ? (
+            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
+        ) : (
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
+        )}
+    </svg>
+);
+
+const navLinks = [
+    { href: '#platform', label: 'Platform' },
+    { href: '#intelligence', label: 'Intelligence' },
+    { href: '#road-trips', label: 'Road trips' },
+    { href: '#journal', label: 'Journal' },
+    { href: '#garage', label: 'Your garage' },
+];
+
 const StatusIcon = ({ children }) => (
     <span className="grid h-11 w-11 shrink-0 place-items-center border border-white/10 bg-white/[0.04] text-[#ee2b24]">
         {children}
@@ -25,6 +74,7 @@ function formatDate(value) {
 export default function Welcome({ publicTrips = [], recentPosts = [] }) {
     const user = usePage().props.auth?.user;
     const { theme } = useTheme();
+    const [menuOpen, setMenuOpen] = useState(false);
 
     return (
         <>
@@ -59,27 +109,27 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                             <BrandLogo wordmarkClassName="text-white" />
                         </a>
                         <div className="hidden items-center gap-9 text-[12px] font-bold uppercase tracking-[0.18em] text-white/55 lg:flex">
-                            <a href="#platform" className="transition hover:text-white">
-                                Platform
-                            </a>
-                            <a href="#intelligence" className="transition hover:text-white">
-                                Intelligence
-                            </a>
-                            <a href="#road-trips" className="transition hover:text-white">
-                                Road trips
-                            </a>
-                            <a href="#journal" className="transition hover:text-white">
-                                Journal
-                            </a>
-                            <a href="#garage" className="transition hover:text-white">
-                                Your garage
-                            </a>
+                            {navLinks.map((link) => (
+                                <a key={link.href} href={link.href} className="transition hover:text-white">
+                                    {link.label}
+                                </a>
+                            ))}
                             <Link href="/routes" className="transition hover:text-white">
                                 Browse routes
                             </Link>
                         </div>
                         <div className="flex items-center gap-4">
                             <ThemeToggle />
+                            <button
+                                type="button"
+                                onClick={() => setMenuOpen((open) => !open)}
+                                aria-expanded={menuOpen}
+                                aria-controls="mobile-nav"
+                                aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                                className="grid h-10 w-10 place-items-center border border-white/20 text-white transition hover:border-white lg:hidden"
+                            >
+                                <MenuIcon open={menuOpen} />
+                            </button>
                             {user ? (
                                 <Link
                                     href="/dashboard"
@@ -105,6 +155,41 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                             )}
                         </div>
                     </nav>
+                    {menuOpen && (
+                        <div
+                            id="mobile-nav"
+                            className="border-t border-white/10 bg-[#090b0d]/95 px-5 py-6 backdrop-blur-xl sm:px-8 lg:hidden"
+                        >
+                            <div className="flex flex-col gap-5 text-[13px] font-bold uppercase tracking-[0.18em] text-white/70">
+                                {navLinks.map((link) => (
+                                    <a
+                                        key={link.href}
+                                        href={link.href}
+                                        onClick={() => setMenuOpen(false)}
+                                        className="transition hover:text-white"
+                                    >
+                                        {link.label}
+                                    </a>
+                                ))}
+                                <Link
+                                    href="/routes"
+                                    onClick={() => setMenuOpen(false)}
+                                    className="transition hover:text-white"
+                                >
+                                    Browse routes
+                                </Link>
+                                {!user && (
+                                    <Link
+                                        href="/login"
+                                        onClick={() => setMenuOpen(false)}
+                                        className="border-t border-white/10 pt-5 transition hover:text-white"
+                                    >
+                                        Sign in
+                                    </Link>
+                                )}
+                            </div>
+                        </div>
+                    )}
                 </header>
 
                 <main id="top">
@@ -112,6 +197,8 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                         <img
                             src={theme === 'dark' ? '/images/motologic-hero.png' : '/images/motologic-hero-light.png'}
                             alt={`Graphite performance car in a ${theme === 'dark' ? 'night-time' : 'daylight'} pit lane`}
+                            fetchPriority="high"
+                            decoding="async"
                             className="absolute inset-0 h-full w-full object-cover object-[66%_center]"
                         />
                         <div className="absolute inset-0 bg-[linear-gradient(90deg,#090b0d_0%,rgba(9,11,13,.93)_27%,rgba(9,11,13,.35)_64%,rgba(9,11,13,.06)_100%)]" />
@@ -145,7 +232,7 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                                     >
                                         See how it works
                                     </a>
-                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/35">
+                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/55">
                                         No card · Setup in 2 minutes
                                     </p>
                                 </div>
@@ -153,18 +240,22 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                         </div>
 
                         <div className="absolute bottom-0 right-0 hidden w-[380px] border-l border-t border-white/10 bg-black/55 p-6 backdrop-blur-xl xl:block">
-                            <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+                            <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-[0.2em] text-white/55">
                                 <span>Vehicle status</span>
                                 <span className="flex items-center gap-2 text-[#72e69b]">
-                                    <i className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#72e69b]" /> Ready
+                                    <span
+                                        aria-hidden="true"
+                                        className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#72e69b]"
+                                    />
+                                    Ready
                                 </span>
                             </div>
                             <div className="mt-5 flex items-end justify-between">
                                 <div>
-                                    <p className="text-sm text-white/45">2019 Honda Civic</p>
+                                    <p className="text-sm text-white/65">2019 Honda Civic</p>
                                     <p className="mt-1 text-2xl font-bold tracking-tight">7,420 km</p>
                                 </div>
-                                <p className="font-mono text-xs text-white/35">MQL-019</p>
+                                <p className="font-mono text-xs text-white/55">MQL-019</p>
                             </div>
                         </div>
                     </section>
@@ -183,7 +274,7 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                                     <span className="font-mono text-xs text-[#ee2b24]">/{number}</span>
                                     <div>
                                         <h2 className="text-lg font-bold uppercase tracking-[-0.01em]">{title}</h2>
-                                        <p className="mt-2 text-sm leading-6 text-white/40">{copy}</p>
+                                        <p className="mt-2 text-sm leading-6 text-white/55">{copy}</p>
                                     </div>
                                 </div>
                             ))}
@@ -198,7 +289,7 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                                     <h2 className="mt-6 text-5xl font-black uppercase leading-[0.9] tracking-[-0.055em] sm:text-7xl">
                                         Everything your car needs.
                                         <br />
-                                        <span className="text-white/20">Nothing it doesn’t.</span>
+                                        <span className="text-white/30">Nothing it doesn’t.</span>
                                     </h2>
                                 </div>
                                 <p className="max-w-lg text-lg leading-8 text-white/45 lg:justify-self-end">
@@ -209,13 +300,13 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
 
                             <div className="relative mt-16 overflow-hidden border border-white/10 bg-[#101316]">
                                 <div className="flex h-12 items-center justify-between border-b border-white/10 px-5">
-                                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/30">
+                                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
                                         Garage / Overview
                                     </span>
-                                    <span className="flex gap-1.5">
-                                        <i className="h-1.5 w-1.5 rounded-full bg-white/15" />
-                                        <i className="h-1.5 w-1.5 rounded-full bg-white/15" />
-                                        <i className="h-1.5 w-1.5 rounded-full bg-[#ee2b24]" />
+                                    <span className="flex gap-1.5" aria-hidden="true">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--border)]" />
+                                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--border)]" />
+                                        <span className="h-1.5 w-1.5 rounded-full bg-[#ee2b24]" />
                                     </span>
                                 </div>
                                 <div className="grid lg:grid-cols-[1.25fr_.75fr]">
@@ -228,7 +319,7 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                                                 <h3 className="mt-3 text-4xl font-bold tracking-[-0.04em]">
                                                     Honda Civic RS
                                                 </h3>
-                                                <p className="mt-2 font-mono text-xs text-white/30">
+                                                <p className="mt-2 font-mono text-xs text-white/45">
                                                     2019 · 1.5L TURBO · CVT
                                                 </p>
                                             </div>
@@ -247,14 +338,14 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                                                     <p className="text-2xl font-bold tracking-tight sm:text-3xl">
                                                         {value}
                                                     </p>
-                                                    <p className="mt-2 text-[9px] font-bold uppercase tracking-[0.16em] text-white/30">
+                                                    <p className="mt-2 text-[9px] font-bold uppercase tracking-[0.16em] text-white/45">
                                                         {label}
                                                     </p>
                                                 </div>
                                             ))}
                                         </div>
                                         <div className="mt-10">
-                                            <div className="flex justify-between text-[10px] font-bold uppercase tracking-[0.15em] text-white/35">
+                                            <div className="flex justify-between text-[10px] font-bold uppercase tracking-[0.15em] text-white/55">
                                                 <span>Service interval</span>
                                                 <span>6,720 / 8,000 km</span>
                                             </div>
@@ -264,33 +355,39 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                                         </div>
                                     </div>
                                     <div className="p-6 sm:p-10">
-                                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/30">
+                                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/45">
                                             Next actions
                                         </p>
                                         <div className="mt-7 space-y-3">
                                             <div className="flex items-center gap-4 border border-white/10 bg-white/[0.025] p-4">
-                                                <StatusIcon>◒</StatusIcon>
+                                                <StatusIcon>
+                                                    <OilDropIcon />
+                                                </StatusIcon>
                                                 <div className="min-w-0 grow">
                                                     <p className="text-sm font-bold">Engine oil</p>
-                                                    <p className="mt-1 text-xs text-white/35">Due in 12 days</p>
+                                                    <p className="mt-1 text-xs text-white/55">Due in 12 days</p>
                                                 </div>
                                                 <span className="text-xs font-bold text-[#ee2b24]">84%</span>
                                             </div>
                                             <div className="flex items-center gap-4 border border-white/10 bg-white/[0.025] p-4">
-                                                <StatusIcon>⌁</StatusIcon>
+                                                <StatusIcon>
+                                                    <GaugeIcon />
+                                                </StatusIcon>
                                                 <div className="min-w-0 grow">
                                                     <p className="text-sm font-bold">Mileage update</p>
-                                                    <p className="mt-1 text-xs text-white/35">
+                                                    <p className="mt-1 text-xs text-white/55">
                                                         Last updated 4 days ago
                                                     </p>
                                                 </div>
                                                 <Arrow />
                                             </div>
                                             <div className="flex items-center gap-4 border border-white/10 bg-white/[0.025] p-4">
-                                                <StatusIcon>✦</StatusIcon>
+                                                <StatusIcon>
+                                                    <SparkIcon />
+                                                </StatusIcon>
                                                 <div className="min-w-0 grow">
                                                     <p className="text-sm font-bold">Motologic intelligence</p>
-                                                    <p className="mt-1 text-xs text-white/35">Oil match is ready</p>
+                                                    <p className="mt-1 text-xs text-white/55">Oil match is ready</p>
                                                 </div>
                                                 <Arrow />
                                             </div>
@@ -308,11 +405,11 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                         <div className="speed-lines absolute inset-0 opacity-20" />
                         <div className="relative mx-auto grid max-w-[1384px] gap-14 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
                             <div>
-                                <p className="text-xs font-black uppercase tracking-[0.22em] text-black/45">
+                                <p className="text-xs font-black uppercase tracking-[0.22em] text-black/60">
                                     Motologic intelligence
                                 </p>
                                 <p className="mt-8 font-mono text-7xl font-bold tracking-[-0.07em] sm:text-9xl">
-                                    0W<span className="text-black/25">—</span>20
+                                    0W<span className="text-black/40">—</span>20
                                 </p>
                                 <p className="mt-5 text-sm font-bold uppercase tracking-[0.14em]">
                                     Full synthetic · API SP
@@ -324,7 +421,7 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                                     <br />
                                     For this engine.
                                     <br />
-                                    <span className="text-black/25">In this climate.</span>
+                                    <span className="text-black/40">In this climate.</span>
                                 </h2>
                                 <p className="mt-8 max-w-xl text-lg leading-8 text-white/70">
                                     Recommendations built from your vehicle, country, and driving conditions—then saved
@@ -478,7 +575,7 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                                     <h2 className="mt-6 text-5xl font-black uppercase leading-[0.9] tracking-[-0.055em] sm:text-7xl">
                                         Your complete garage memory.
                                     </h2>
-                                    <p className="mt-8 max-w-lg text-lg leading-8 text-white/45">
+                                    <p className="mt-8 max-w-lg text-lg leading-8 text-white/55">
                                         Every change, every kilometer, every next step. Motologic turns scattered car
                                         care into a clear record you can trust.
                                     </p>
@@ -507,7 +604,7 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                                         >
                                             <span className="font-mono text-xs text-[#ee2b24]">{number}</span>
                                             <h3 className="text-lg font-bold uppercase">{title}</h3>
-                                            <p className="text-sm leading-6 text-white/40">{copy}</p>
+                                            <p className="text-sm leading-6 text-white/55">{copy}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -539,11 +636,11 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                 <footer className="mx-auto flex max-w-[1480px] flex-col gap-10 px-5 py-12 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:px-12">
                     <div>
                         <BrandLogo wordmarkClassName="text-white" />
-                        <p className="mt-5 max-w-sm text-sm leading-6 text-white/30">
+                        <p className="mt-5 max-w-sm text-sm leading-6 text-white/45">
                             Precision maintenance intelligence for the cars that move you.
                         </p>
                     </div>
-                    <div className="flex flex-wrap gap-7 text-xs font-bold uppercase tracking-[0.12em] text-white/35">
+                    <div className="flex flex-wrap gap-7 text-xs font-bold uppercase tracking-[0.12em] text-white/55">
                         <a href="#platform">Platform</a>
                         <Link href="/routes">Browse routes</Link>
                         <Link href="/blog">Blog</Link>
