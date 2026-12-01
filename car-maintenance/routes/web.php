@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountPasswordController;
 use App\Http\Controllers\AdminAnalyticsController;
+use App\Http\Controllers\SitePageController;
 use App\Http\Controllers\AdminBlogPostController;
 use App\Http\Controllers\AdminMapDesignController;
 use App\Http\Controllers\AdminTripController;
@@ -85,6 +86,13 @@ Route::get('/ads.txt', function () {
 
     return response('google.com, '.str_replace('ca-', '', $client).', DIRECT, f08c47fec0942fa0'."\n", 200, ['Content-Type' => 'text/plain']);
 })->name('ads.txt');
+
+foreach (SitePageController::PAGES as $sitePage) {
+    Route::get('/'.$sitePage, SitePageController::class)
+        ->defaults('page', $sitePage)
+        ->middleware('cache.public')
+        ->name($sitePage);
+}
 
 Route::get('/routes', [RouteCatalogController::class, 'index'])->middleware(PrivateTripResponse::class)->name('routes.index');
 Route::get('/routes/{trip}', [RouteCatalogController::class, 'show'])->middleware(PrivateTripResponse::class)->name('routes.show');

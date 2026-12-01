@@ -644,6 +644,10 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                         <a href="#platform">Platform</a>
                         <Link href="/routes">Browse routes</Link>
                         <Link href="/blog">Blog</Link>
+                        <Link href="/about">About</Link>
+                        <Link href="/contact">Contact</Link>
+                        <Link href="/privacy">Privacy</Link>
+                        <Link href="/terms">Terms</Link>
                         <Link href="/login">Sign in</Link>
                         <Link href="/register">Join Motologic</Link>
                         <span>© {new Date().getFullYear()}</span>

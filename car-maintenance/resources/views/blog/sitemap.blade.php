@@ -3,6 +3,11 @@
     <url>
         <loc>{{ route('blog.index') }}</loc>
     </url>
+    @foreach (['about', 'contact', 'privacy', 'terms'] as $sitePage)
+        <url>
+            <loc>{{ route($sitePage) }}</loc>
+        </url>
+    @endforeach
     @foreach ($tags as $tag)
         @if ($tag->posts_max_updated_at)
             <url>

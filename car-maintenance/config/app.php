@@ -26,6 +26,8 @@ return [
     |
     */
 
+    'contact_email' => env('CONTACT_EMAIL', 'hello@motologic.tech'),
+
     'env' => env('APP_ENV', 'production'),
 
     /*

@@ -3,6 +3,7 @@ import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import BrandLogo from '@/Components/BrandLogo';
 import FlashMessage from '@/Components/FlashMessage';
 import NotificationBell from '@/Components/NotificationBell';
+import SiteFooter from '@/Components/SiteFooter';
 import ThemeToggle from '@/Components/ThemeToggle';
 
 const navigation = [
@@ -183,6 +184,7 @@ export default function AuthenticatedLayout({ title, header, children }) {
                 <FlashMessage />
                 {children}
             </main>
+            <SiteFooter />
         </div>
     );
 }
