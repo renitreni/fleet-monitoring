@@ -3,7 +3,6 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountPasswordController;
 use App\Http\Controllers\AdminAnalyticsController;
-use App\Http\Controllers\SitePageController;
 use App\Http\Controllers\AdminBlogPostController;
 use App\Http\Controllers\AdminMapDesignController;
 use App\Http\Controllers\AdminTripController;
@@ -16,11 +15,13 @@ use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\OilChangesController;
 use App\Http\Controllers\OilSuggestionsController;
 use App\Http\Controllers\RouteCatalogController;
+use App\Http\Controllers\SitePageController;
 use App\Http\Controllers\TripController;
 use App\Http\Controllers\TripTrackingController;
 use App\Http\Middleware\PrivateTripResponse;
 use App\Models\BlogPost;
 use App\Services\TripStandings;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function (TripStandings $standings) {
@@ -97,14 +98,23 @@ foreach (SitePageController::PAGES as $sitePage) {
 Route::get('/routes', [RouteCatalogController::class, 'index'])->middleware(PrivateTripResponse::class)->name('routes.index');
 Route::get('/routes/{trip}', [RouteCatalogController::class, 'show'])->middleware(PrivateTripResponse::class)->name('routes.show');
 Route::get('/blog', [BlogController::class, 'index'])->middleware('cache.public')->name('blog.index');
-Route::get('/blog/feed.xml', [BlogController::class, 'feed'])->name('blog.feed');
+Route::get('/blog/feed.xml', [BlogController::class, 'feed'])->middleware('noindex')->name('blog.feed');
 Route::get('/blog/sitemap.xml', [BlogController::class, 'sitemap'])->name('blog.sitemap');
 Route::get('/blog/tag/{blogTag:slug}', [BlogController::class, 'tag'])->middleware('cache.public')->name('blog.tag');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->middleware('cache.public')->name('blog.show');
 
 Route::middleware(['guest'])->group(function () {
-    Route::get('/login', fn () => inertia('Auth/Login'))->name('login');
-    Route::get('/register', fn () => inertia('Auth/Register'))->name('register');
+    Route::middleware(['noindex'])->group(function () {
+        Route::get('/login', fn () => inertia('Auth/Login'))->name('login');
+        Route::get('/register', fn () => inertia('Auth/Register'))->name('register');
+        Route::get('/forgot-password', fn (Request $request) => inertia('Auth/ForgotPassword', [
+            'status' => $request->session()->get('status'),
+        ]))->name('password.request');
+        Route::get('/reset-password/{token}', fn (Request $request, string $token) => inertia('Auth/ResetPassword', [
+            'token' => $token,
+            'email' => (string) $request->query('email', ''),
+        ]))->name('password.reset');
+    });
 
     Route::get('/auth/{provider}', [SocialAuthController::class, 'redirect'])
         ->name('social.redirect');

@@ -130,13 +130,25 @@ class BlogSeoEnhancementsTest extends TestCase
     public function test_sitemap_includes_tag_archives(): void
     {
         $tag = BlogTag::factory()->create(['slug' => 'road-trips']);
-        BlogPost::factory()->published()->hasAttached($tag, [], 'tags')->create();
+        BlogPost::factory()->published()->count(2)->hasAttached($tag, [], 'tags')->create();
+
+        $thinTag = BlogTag::factory()->create(['slug' => 'single-post-tag']);
+        BlogPost::factory()->published()->hasAttached($thinTag, [], 'tags')->create();
+
         BlogTag::factory()->create(['slug' => 'draft-only-tag']); // no published posts
 
         $xml = $this->get(route('blog.sitemap'))->getContent();
 
         $this->assertStringContainsString(route('blog.tag', 'road-trips'), $xml);
+        $this->assertStringNotContainsString(route('blog.tag', 'single-post-tag'), $xml);
         $this->assertStringNotContainsString(route('blog.tag', 'draft-only-tag'), $xml);
+    }
+
+    public function test_feed_and_auth_pages_carry_noindex_headers(): void
+    {
+        $this->assertSame('noindex, follow', $this->get(route('blog.feed'))->assertOk()->headers->get('X-Robots-Tag'));
+        $this->assertSame('noindex, follow', $this->get(route('login'))->assertOk()->headers->get('X-Robots-Tag'));
+        $this->assertSame('noindex, follow', $this->get(route('register'))->assertOk()->headers->get('X-Robots-Tag'));
     }
 
     public function test_public_blog_pages_carry_cache_headers(): void

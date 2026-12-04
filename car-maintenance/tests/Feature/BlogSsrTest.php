@@ -97,10 +97,37 @@ class BlogSsrTest extends TestCase
 
     }
 
-    public function test_guest_pages_render_successfully(): void
+    public function test_login_page_renders_with_noindex(): void
     {
-        $this->get(route('login'))->assertOk();
-        $this->get(route('register'))->assertOk();
+        $html = $this->document($this->get(route('login'))->assertOk()->getContent());
+
+        $this->assertSame('true', $html->evaluate('string(//div[@id="app"]/@data-server-rendered)'));
+        $this->assertSame('noindex,follow', $html->evaluate('string(//head/meta[@name="robots"]/@content)'));
+    }
+
+    public function test_register_page_renders_with_noindex(): void
+    {
+        $html = $this->document($this->get(route('register'))->assertOk()->getContent());
+
+        $this->assertSame('true', $html->evaluate('string(//div[@id="app"]/@data-server-rendered)'));
+        $this->assertSame('noindex,follow', $html->evaluate('string(//head/meta[@name="robots"]/@content)'));
+    }
+
+    public function test_forgot_password_page_renders_with_noindex(): void
+    {
+        $html = $this->document($this->get(route('password.request'))->assertOk()->getContent());
+
+        $this->assertSame('true', $html->evaluate('string(//div[@id="app"]/@data-server-rendered)'));
+        $this->assertSame('noindex,follow', $html->evaluate('string(//head/meta[@name="robots"]/@content)'));
+    }
+
+    public function test_about_page_renders_content_and_canonical_in_initial_html(): void
+    {
+        $about = $this->document($this->get(route('about'))->assertOk()->getContent());
+
+        $this->assertSame('true', $about->evaluate('string(//div[@id="app"]/@data-server-rendered)'));
+        $this->assertSame(route('about'), $about->evaluate('string(//head/link[@rel="canonical"]/@href)'));
+        $this->assertSame('About Motologic', trim($about->evaluate('string(//article//h1)')));
     }
 
     public function test_blog_remains_available_when_server_rendering_is_disabled(): void

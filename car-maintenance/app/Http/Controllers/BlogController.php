@@ -82,7 +82,7 @@ class BlogController extends Controller
                 ? route('blog.tag', ['blogTag' => $blogTag->slug, 'page' => $page])
                 : route('blog.tag', $blogTag->slug),
             'pageTitle' => $page > 1 ? "{$blogTag->name} — Page {$page}" : $blogTag->name,
-            'noindex' => $posts->total() === 0,
+            'noindex' => $posts->total() <= 1,
             'searchQuery' => '',
             'heading' => [
                 'eyebrow' => 'Motologic journal',
@@ -140,8 +140,10 @@ class BlogController extends Controller
             ->get(['slug', 'updated_at']);
 
         $tags = BlogTag::query()
+            ->withCount(['posts' => fn ($query): mixed => $query->published()])
             ->withMax(['posts' => fn ($query): mixed => $query->published()], 'updated_at')
-            ->get();
+            ->get()
+            ->filter(fn (BlogTag $tag): bool => $tag->posts_count >= 2);
 
         return response()->view('blog.sitemap', ['posts' => $posts, 'tags' => $tags])
             ->header('Content-Type', 'application/xml; charset=UTF-8');

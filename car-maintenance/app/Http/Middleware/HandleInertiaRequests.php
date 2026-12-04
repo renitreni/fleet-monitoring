@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\SitePageController;
 use App\Services\MapDesigns;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -38,7 +39,19 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         Inertia::disableSsr(fn (): bool => ! config('inertia.ssr.enabled', true)
-            || ! $request->routeIs('home', 'blog.index', 'blog.show', 'blog.tag', 'routes.index', 'routes.show'));
+            || ! $request->routeIs(
+                'home',
+                'blog.index',
+                'blog.show',
+                'blog.tag',
+                'routes.index',
+                'routes.show',
+                'login',
+                'register',
+                'password.request',
+                'password.reset',
+                ...SitePageController::PAGES,
+            ));
 
         return [
             ...parent::share($request),

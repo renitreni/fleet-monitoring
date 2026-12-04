@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\BlogPost;
 use App\Models\BlogTag;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Ssr\HttpGateway;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -39,9 +41,26 @@ class BlogTagsTest extends TestCase
 
         $this->get(route('blog.tag', 'maintenance'))->assertOk();
 
-        $gateway = app(\Inertia\Ssr\HttpGateway::class);
+        $gateway = app(HttpGateway::class);
         $disabled = new \ReflectionProperty($gateway, 'disabled');
         $this->assertFalse($disabled->getValue($gateway)());
+    }
+
+    public function test_thin_tag_archives_are_noindexed(): void
+    {
+        $singleTag = BlogTag::factory()->create(['name' => 'Single', 'slug' => 'single']);
+        BlogPost::factory()->published()->hasAttached($singleTag, [], 'tags')->create();
+
+        $this->get(route('blog.tag', 'single'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('noindex', true));
+
+        $richTag = BlogTag::factory()->create(['name' => 'Rich', 'slug' => 'rich']);
+        BlogPost::factory()->published()->count(2)->hasAttached($richTag, [], 'tags')->create();
+
+        $this->get(route('blog.tag', 'rich'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('noindex', false));
     }
 
     public function test_tag_archive_404s_for_unknown_slug(): void
@@ -59,7 +78,7 @@ class BlogTagsTest extends TestCase
 
     public function test_admin_can_sync_tags_when_creating_and_updating_a_post(): void
     {
-        $admin = \App\Models\User::factory()->blogAdmin()->create();
+        $admin = User::factory()->blogAdmin()->create();
 
         $this->actingAs($admin)
             ->post(route('admin.blog.store'), [
