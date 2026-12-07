@@ -20,7 +20,7 @@ class CarMileageController extends Controller
     {
         $this->authorize('update', $car);
 
-        $car->update($request->validated());
+        $car->update([...$request->validated(), 'mileage_updated_at' => now()]);
 
         // Send notification for mileage updated
         $this->notificationService->send(

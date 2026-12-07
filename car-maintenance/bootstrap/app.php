@@ -4,6 +4,7 @@ use App\Http\Middleware\CachePublicBlogPages;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\NoIndexResponse;
 use App\Http\Middleware\RecordPageView;
+use App\Http\Middleware\TrackUserActivity;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             HandleInertiaRequests::class,
             RecordPageView::class,
+            TrackUserActivity::class,
         ]);
 
         $middleware->alias([

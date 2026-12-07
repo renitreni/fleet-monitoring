@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'current_mileage',
     'country',
     'vin',
+    'mileage_updated_at',
 ])]
 #[Append(['latest_oil_change', 'oil_status'])]
 class Car extends Model
@@ -34,6 +35,7 @@ class Car extends Model
         return [
             'year' => 'integer',
             'current_mileage' => 'integer',
+            'mileage_updated_at' => 'datetime',
         ];
     }
 

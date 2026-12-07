@@ -30,8 +30,51 @@ function StatCard({ index, label, value, tone = 'default' }) {
     );
 }
 
+function OnboardingChecklist({ onboarding }) {
+    return (
+        <section
+            className="mt-6 border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8"
+            aria-label="Getting started"
+        >
+            <div className="flex items-end justify-between gap-5">
+                <div>
+                    <p className="eyebrow">Getting started</p>
+                    <h2 className="mt-3 text-2xl font-black uppercase tracking-[-0.04em]">Finish setting up</h2>
+                </div>
+                <p className="font-mono text-sm font-bold">
+                    {onboarding.completed}/{onboarding.total}
+                </p>
+            </div>
+            <div
+                className="mt-5 h-2 w-full bg-[var(--surface-muted)]"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={onboarding.percent}
+            >
+                <div className="h-full bg-[var(--accent)] transition-all" style={{ width: `${onboarding.percent}%` }} />
+            </div>
+            <ul className="mt-6 grid gap-px bg-[var(--border)] sm:grid-cols-2">
+                {onboarding.steps.map((step) => (
+                    <li key={step.key} className="bg-[var(--surface)]">
+                        <Link
+                            href={step.href}
+                            className="flex items-center justify-between gap-4 py-3 pr-3 text-sm font-bold hover:text-[var(--accent)]"
+                        >
+                            <span className={step.done ? 'text-[var(--text-muted)] line-through' : ''}>
+                                <span aria-hidden="true">{step.done ? '✓' : '○'}</span> {step.label}
+                            </span>
+                            {!step.done && <span aria-hidden="true">→</span>}
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
+
 export default function Dashboard() {
-    const { auth, stats, cars } = usePage().props;
+    const { auth, stats, cars, onboarding } = usePage().props;
     return (
         <AuthenticatedLayout
             title="Dashboard"
@@ -73,6 +116,8 @@ export default function Dashboard() {
                         </Link>
                     </div>
                 </section>
+
+                {!onboarding.is_complete && <OnboardingChecklist onboarding={onboarding} />}
 
                 <section className="mt-6 grid gap-4 sm:grid-cols-3">
                     <StatCard index="01" label="Total cars" value={stats.total_cars} />

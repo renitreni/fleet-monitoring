@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\OnboardingChecklist;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, OnboardingChecklist $onboarding): Response
     {
         $cars = $request->user()
             ->cars()
@@ -22,6 +23,7 @@ class DashboardController extends Controller
                 'due_soon' => $cars->where('oil_status', 'due_soon')->count(),
             ],
             'cars' => $cars,
+            'onboarding' => $onboarding->for($request->user()),
         ]);
     }
 }
