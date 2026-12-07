@@ -37,6 +37,7 @@ class SwedenRoadTripRouteSeeder extends RoadTripRouteSeeder
             ['SE: Karlstad to Lake Vänern Shores', 'Värmland lakes.', [['Karlstad', 59.3793, 13.5036], ['Kristinehamn', 59.3090, 14.1080], ['Mariestad', 58.7090, 13.8230]]],
             ['SE: Vänersborg to Trollhättan Falls', 'Götaälv valley.', [['Vänersborg', 58.3800, 12.3230], ['Trollhättan', 58.2837, 12.2886], ['Lilla Edet', 58.1340, 12.1260]]],
             ['SE: Ystad to Kivik and Brösarp Hills', 'Skåne apple orchards.', [['Ystad', 55.4295, 13.8200], ['Brösarp', 55.7200, 14.1000], ['Kivik', 55.6770, 14.2400]]],
+            ['SE: Stockholm to Nynäshamn', 'Southern coast to the Gotland ferry.', [['Stockholm', 59.3293, 18.0686], ['Haninge', 59.1700, 18.1400], ['Nynäshamn', 58.9030, 17.9500]]],
         ];
     }
 }

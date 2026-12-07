@@ -37,6 +37,7 @@ class IndiaRoadTripRouteSeeder extends RoadTripRouteSeeder
             ['IN: Kolkata to Digha', 'Bay of Bengal getaway.', [['Kolkata', 22.5726, 88.3639], ['Kolaghat', 22.4300, 87.8700], ['Contai', 21.7800, 87.7500], ['Digha', 21.6260, 87.5490]]],
             ['IN: Siliguri to Darjeeling and Gangtok', 'Himalayan tea hills.', [['Siliguri', 26.7271, 88.3953], ['Darjeeling', 27.0360, 88.2627], ['Rangpo', 27.1800, 88.5300], ['Gangtok', 27.3389, 88.6065]]],
             ['IN: Guwahati to Shillong and Cherrapunji', 'Meghalaya clouds.', [['Guwahati', 26.1445, 91.7362], ['Shillong', 25.5788, 91.8933], ['Cherrapunji', 25.2700, 91.7300]]],
+            ['IN: Ahmedabad to Rann of Kutch', 'Gujarat to the white salt desert.', [['Ahmedabad', 23.0225, 72.5714], ['Bhuj', 23.2420, 69.6669], ['White Rann', 23.8400, 69.6600]]],
         ];
     }
 }

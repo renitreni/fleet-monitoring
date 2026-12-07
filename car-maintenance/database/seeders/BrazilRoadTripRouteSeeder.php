@@ -37,6 +37,7 @@ class BrazilRoadTripRouteSeeder extends RoadTripRouteSeeder
             ['BR: Brasília to Chapada dos Veadeiros', 'Cerrado highlands.', [['Brasília', -15.7939, -47.8828], ['Alto Paraíso de Goiás', -14.1340, -47.5130], ['Vale da Lua', -14.1830, -47.5160]]],
             ['BR: Goiânia to Caldas Novas', 'Hot springs resort.', [['Goiânia', -16.6869, -49.2648], ['Piracanjuba', -17.3010, -49.0120], ['Caldas Novas', -17.7440, -48.6250]]],
             ['BR: Campo Grande to Bonito', 'Pantanal gateway crystal rivers.', [['Campo Grande', -20.4697, -54.6201], ['Jardim', -21.4810, -56.1380], ['Bonito', -21.1261, -56.4836]]],
+            ['BR: Manaus to Presidente Figueiredo', 'Waterfall country north of the Amazon capital.', [['Manaus', -3.1190, -60.0217], ['Rio Preto da Eva', -2.6990, -59.7000], ['Presidente Figueiredo', -2.0300, -60.0240]]],
         ];
     }
 }

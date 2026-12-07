@@ -37,6 +37,7 @@ class IsraelRoadTripRouteSeeder extends RoadTripRouteSeeder
             ['IL: Ein Avdat to Ein Hatzeva', 'Desert oasis path.', [['Ein Avdat', 30.8030, 34.7640], ['Avdat', 30.7900, 34.7700], ['Ein Hatzeva', 30.7800, 35.2400]]],
             ['IL: Acre to Safed Mountain Road', 'Crusader city to Galilean peaks.', [['Acre', 32.9281, 35.0820], ['Karmiel', 32.9190, 35.2920], ['Meron', 32.9890, 35.4010], ['Safed', 32.9646, 35.4960]]],
             ['IL: Kinneret to Beit She\'an Valley', 'Jordan river south.', [['Tzemach', 32.7000, 35.5800], ['Gesher', 32.6300, 35.5600], ['Beit She\'an', 32.5000, 35.5000]]],
+            ['IL: Tel Aviv to Caesarea via Route 4', 'Old coastal road.', [['Tel Aviv', 32.0853, 34.7818], ['Herzliya', 32.1624, 34.8447], ['Hadera', 32.4340, 34.9190]]],
         ];
     }
 }

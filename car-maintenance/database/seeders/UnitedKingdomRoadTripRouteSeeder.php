@@ -37,6 +37,7 @@ class UnitedKingdomRoadTripRouteSeeder extends RoadTripRouteSeeder
             ['UK: Norfolk Broads and Coast', 'Norwich to Holkham.', [['Norwich', 52.6309, 1.2974], ['Wroxham', 52.7120, 1.4000], ['Cromer', 52.9320, 1.3000], ['Holkham Beach', 52.9650, 0.8070]]],
             ['UK: Cambridge to Ely and Newmarket', 'Fens and cathedral.', [['Cambridge', 52.2053, 0.1218], ['Ely', 52.3980, 0.2620], ['Newmarket', 52.2440, 0.4080]]],
             ['UK: Birmingham to Stratford-upon-Avon', 'Shakespeare country.', [['Birmingham', 52.4862, -1.8904], ['Warwick', 52.2820, -1.5850], ['Stratford-upon-Avon', 52.1917, -1.7083]]],
+            ['UK: Liverpool to Chester', 'Mersey to Roman walled city.', [['Liverpool', 53.4084, -2.9916], ['Ellesmere Port', 53.2790, -2.8970], ['Chester', 53.1930, -2.8930]]],
         ];
     }
 }

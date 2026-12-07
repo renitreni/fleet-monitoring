@@ -37,6 +37,7 @@ class SingaporeRoadTripRouteSeeder extends RoadTripRouteSeeder
             ['SG: Yishun to Lower Seletar', 'Northern reservoirs.', [['Yishun Dam', 1.4150, 103.8570], ['Lower Seletar Reservoir', 1.4170, 103.8470], ['Sembawang Hot Spring', 1.4510, 103.8200]]],
             ['SG: Clarke Quay to Fort Canning', 'Heritage river walk by car.', [['Clarke Quay', 1.2906, 103.8465], ['Fort Canning', 1.2955, 103.8450], ['National Museum', 1.2966, 103.8485]]],
             ['SG: Island Wide Crossing Changi to Tuas', 'East-to-west via PIE.', [['Changi Village', 1.3890, 103.9870], ['Paya Lebar', 1.3180, 103.8920], ['Bukit Batok', 1.3490, 103.7490], ['Tuas Checkpoint', 1.3430, 103.6370]]],
+            ['SG: Changi Beach to Tanah Merah', 'Coastal road past the ferry terminal.', [['Changi Beach Park', 1.3910, 104.0020], ['Changi Business Park', 1.3340, 103.9630], ['Tanah Merah Ferry', 1.3390, 103.9890]]],
         ];
     }
 }

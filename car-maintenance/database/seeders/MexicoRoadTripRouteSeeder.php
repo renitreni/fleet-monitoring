@@ -37,6 +37,7 @@ class MexicoRoadTripRouteSeeder extends RoadTripRouteSeeder
             ['MX: Veracruz to Xalapa', 'Coffee highlands.', [['Veracruz', 19.1738, -96.1342], ['Cardel', 19.3500, -96.3500], ['Xalapa', 19.5438, -96.9102]]],
             ['MX: Mexico City to Pachuca and Mineral del Chico', 'Hidalgo mining towns.', [['Mexico City', 19.4326, -99.1332], ['Pachuca', 20.1011, -98.7591], ['Mineral del Chico', 20.2140, -98.7330]]],
             ['MX: Acapulco to Zihuatanejo', 'Costa Grande coast highway.', [['Acapulco', 16.8531, -99.8237], ['Tecpan', 17.2200, -100.6300], ['Zihuatanejo', 17.6420, -101.5510]]],
+            ['MX: Mexico City to Tula', 'Toltec warriors of Tula.', [['Mexico City', 19.4326, -99.1332], ['Tepeji', 19.9060, -99.3480], ['Tula', 20.0540, -99.3410]]],
         ];
     }
 }
