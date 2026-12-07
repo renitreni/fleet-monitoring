@@ -11,6 +11,8 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CarMileageController;
 use App\Http\Controllers\CarsController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FuelLogsController;
+use App\Http\Controllers\MaintenanceRecordsController;
 use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\OilChangesController;
 use App\Http\Controllers\OilSuggestionsController;
@@ -18,6 +20,7 @@ use App\Http\Controllers\RouteCatalogController;
 use App\Http\Controllers\SitePageController;
 use App\Http\Controllers\TripController;
 use App\Http\Controllers\TripTrackingController;
+use App\Http\Controllers\YearInReviewController;
 use App\Http\Middleware\PrivateTripResponse;
 use App\Models\BlogPost;
 use App\Services\TripStandings;
@@ -103,10 +106,20 @@ Route::get('/blog/sitemap.xml', [BlogController::class, 'sitemap'])->name('blog.
 Route::get('/blog/tag/{blogTag:slug}', [BlogController::class, 'tag'])->middleware('cache.public')->name('blog.tag');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->middleware('cache.public')->name('blog.show');
 
+Route::get('/review/{token}', [YearInReviewController::class, 'publicShow'])
+    ->middleware('noindex')
+    ->name('year-review.public');
+
 Route::middleware(['guest'])->group(function () {
     Route::middleware(['noindex'])->group(function () {
         Route::get('/login', fn () => inertia('Auth/Login'))->name('login');
-        Route::get('/register', fn () => inertia('Auth/Register'))->name('register');
+        Route::get('/register', function (Request $request) {
+            if ($code = $request->query('ref')) {
+                $request->session()->put('referral_code', substr((string) $code, 0, 32));
+            }
+
+            return inertia('Auth/Register');
+        })->name('register');
         Route::get('/forgot-password', fn (Request $request) => inertia('Auth/ForgotPassword', [
             'status' => $request->session()->get('status'),
         ]))->name('password.request');
@@ -124,6 +137,10 @@ Route::middleware(['guest'])->group(function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/year-in-review', [YearInReviewController::class, 'show'])->name('year-review.show');
+    Route::post('/year-in-review/share', [YearInReviewController::class, 'share'])
+        ->middleware('throttle:10,1')->name('year-review.share');
+    Route::delete('/year-in-review/share', [YearInReviewController::class, 'unshare'])->name('year-review.unshare');
     Route::get('/admin/analytics', [AdminAnalyticsController::class, 'index'])->name('admin.analytics.index');
     Route::get('/admin/analytics/export', [AdminAnalyticsController::class, 'export'])->name('admin.analytics.export');
     Route::get('/account', [AccountController::class, 'show'])->middleware(PrivateTripResponse::class)->name('account.show');
@@ -136,6 +153,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('cars.oil-changes.store');
     Route::put('cars/{car}/oil-changes/{oilChange}', [OilChangesController::class, 'update'])
         ->name('cars.oil-changes.update');
+
+    Route::post('cars/{car}/maintenance-records', [MaintenanceRecordsController::class, 'store'])
+        ->name('cars.maintenance-records.store');
+    Route::delete('cars/{car}/maintenance-records/{maintenanceRecord}', [MaintenanceRecordsController::class, 'destroy'])
+        ->name('cars.maintenance-records.destroy');
+
+    Route::post('cars/{car}/fuel-logs', [FuelLogsController::class, 'store'])
+        ->name('cars.fuel-logs.store');
+    Route::delete('cars/{car}/fuel-logs/{fuelLog}', [FuelLogsController::class, 'destroy'])
+        ->name('cars.fuel-logs.destroy');
 
     Route::put('cars/{car}/mileage', [CarMileageController::class, 'update'])
         ->name('cars.mileage.update');

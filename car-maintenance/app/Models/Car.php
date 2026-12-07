@@ -56,6 +56,22 @@ class Car extends Model
     }
 
     /**
+     * Get the maintenance records for the car.
+     */
+    public function maintenanceRecords(): HasMany
+    {
+        return $this->hasMany(MaintenanceRecord::class);
+    }
+
+    /**
+     * Get the fuel logs for the car.
+     */
+    public function fuelLogs(): HasMany
+    {
+        return $this->hasMany(FuelLog::class);
+    }
+
+    /**
      * Get the oil suggestions for the car.
      */
     public function oilSuggestions(): HasMany

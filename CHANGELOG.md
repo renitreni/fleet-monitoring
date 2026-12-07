@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Phase 3 — Gamification & Growth**
+  - Streaks and badges: monthly activity streak plus "On-time servicer", "First trip", and "Route finisher" badges (`Badge` enum, `BadgeService`, `ActivityStreak`, `user_badges` table), synced and shown on the dashboard
+  - Trip leaderboards on the dashboard via `TripStandings::forUser()`, reusing the existing `TripLeaderboard`/`RouteLeaderboard` components for the user's open trips
+  - Referral rewards: `?ref=` codes captured at registration (email and OAuth), attributed via `users.referred_by_id`; a referral qualifies when the referred user adds their first car, granting the referrer bonus weekly car slots through `CarCreationQuota` (`plans.referral_bonus_car_slots`, default 1)
+  - Year in review (`/year-in-review`): yearly distance, spend, service and trip stats aggregated via `CostAnalytics`, with an opt-in revocable public share link (`/review/{token}`, noindexed) and a standalone shareable card page
+  - Feature tests for badges, streaks, leaderboards, referrals, and the year-in-review share flow
+
 - **Admin Analytics — Ad Placement CSV Export**
   - `GET /admin/analytics/export` streams `ad-placement-report_<from>_<to>.csv` for the selected period (same `viewAnalytics` permission as the dashboard)
   - `AnalyticsReport::adPlacementsForRange()` ranks routes by traffic and suggests an ad format per surface: in-content + sidebar for blog, below-the-fold banner for the landing page, inline sponsored cards for route/trip lists, and explicitly ad-free product/account surfaces

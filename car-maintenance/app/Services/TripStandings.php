@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Trip;
 use App\Models\TripParticipant;
+use App\Models\User;
 
 class TripStandings
 {
@@ -67,6 +68,29 @@ class TripStandings
 
             return ['id' => $participant->id, 'name' => $participant->user?->name ?? 'Deleted account', 'rank' => $rank, 'elapsed_ms' => $time, 'gap_ms' => $time - $best, 'finished_at' => $participant->attempts->first()?->finished_at?->toIso8601String()];
         })->all();
+    }
+
+    /**
+     * Leaderboard snippets for the trips a user has joined and that are
+     * still open, for display on the dashboard.
+     */
+    public function forUser(User $user, int $limit = 3): array
+    {
+        return Trip::query()
+            ->whereHas('participants', fn ($query) => $query->where('user_id', $user->id)->whereNull('left_at'))
+            ->with('user:id,name')
+            ->latest('id')
+            ->get()
+            ->filter(fn (Trip $trip) => $trip->isOpen())
+            ->take($limit)
+            ->map(fn (Trip $trip) => [
+                'id' => $trip->id,
+                'name' => $trip->name,
+                'is_route' => $trip->is_route,
+                'checkpoint_count' => count($trip->checkpoints),
+                'url' => route('trips.show', $trip),
+                'standings' => array_slice($trip->is_route ? $this->times($trip) : $this->rows($trip), 0, 10),
+            ])->values()->all();
     }
 
     public function publicTrips(): array

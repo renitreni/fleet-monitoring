@@ -1,6 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import BadgeIcon from '@/Components/BadgeIcon';
 import EmptyState from '@/Components/EmptyState';
+import RouteLeaderboard from '@/Components/RouteLeaderboard';
+import TripLeaderboard from '@/Components/TripLeaderboard';
 
 const statusConfig = {
     ok: { label: 'Ready', classes: 'border-green-500/25 bg-green-500/10 text-green-700 dark:text-green-300' },
@@ -73,8 +77,138 @@ function OnboardingChecklist({ onboarding }) {
     );
 }
 
+function Gamification({ gamification }) {
+    const { badges, streak_months } = gamification;
+    return (
+        <section
+            className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8"
+            aria-label="Streaks and badges"
+        >
+            <div className="flex items-end justify-between gap-5">
+                <div>
+                    <p className="eyebrow">Streaks &amp; badges</p>
+                    <h2 className="mt-3 text-2xl font-black uppercase tracking-[-0.04em]">
+                        {streak_months > 0 ? `${streak_months}-month streak` : 'Start a streak'}
+                    </h2>
+                </div>
+                <p className="font-mono text-5xl font-bold tracking-[-0.08em] text-[var(--accent)]">
+                    {String(streak_months).padStart(2, '0')}
+                </p>
+            </div>
+            <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">
+                Log an oil change, maintenance record, or fuel fill every month to keep your streak alive.
+            </p>
+            <ul className="mt-6 grid gap-px bg-[var(--border)] sm:grid-cols-3">
+                {badges.map((badge) => (
+                    <li key={badge.key} className="bg-[var(--surface)] p-4">
+                        <BadgeIcon badge={badge.key} earned={badge.earned} className="h-12 w-12" />
+                        <p className="mt-3 text-xs font-black uppercase tracking-[0.12em]">{badge.label}</p>
+                        <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">
+                            {badge.earned
+                                ? `Earned ${new Date(badge.awarded_at).toLocaleDateString()}`
+                                : badge.description}
+                        </p>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
+
+function ReferralCard({ referral }) {
+    const [copied, setCopied] = useState(false);
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(referral.url);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch {
+            setCopied(false);
+        }
+    };
+    return (
+        <section className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8" aria-label="Invite friends">
+            <p className="eyebrow">Invite friends</p>
+            <h2 className="mt-3 text-2xl font-black uppercase tracking-[-0.04em]">Earn car slots</h2>
+            <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">
+                When a friend you invited adds their first car, you get an extra weekly car slot.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+                <code className="min-w-0 flex-1 truncate border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 font-mono text-xs">
+                    {referral.url}
+                </code>
+                <button
+                    type="button"
+                    onClick={copy}
+                    className="border border-[var(--accent)] px-4 py-2 text-[10px] font-black uppercase tracking-[0.16em] text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                >
+                    {copied ? 'Copied' : 'Copy link'}
+                </button>
+            </div>
+            <dl className="mt-6 grid grid-cols-3 gap-px bg-[var(--border)]">
+                {[
+                    ['Invited', referral.referred_count],
+                    ['Joined', referral.qualified_count],
+                    ['Bonus slots', referral.bonus_slots],
+                ].map(([label, value]) => (
+                    <div key={label} className="bg-[var(--surface)] py-3 pr-3">
+                        <dt className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                            {label}
+                        </dt>
+                        <dd className="mt-1 font-mono text-sm font-bold">{value}</dd>
+                    </div>
+                ))}
+            </dl>
+            <Link
+                href="/year-in-review"
+                className="mt-6 inline-flex items-center text-xs font-black uppercase tracking-[0.16em] text-[var(--accent)] hover:underline"
+            >
+                See your year in review <span className="ml-2">→</span>
+            </Link>
+        </section>
+    );
+}
+
+function Leaderboards({ leaderboards }) {
+    if (leaderboards.length === 0) {
+        return null;
+    }
+    return (
+        <section className="mt-12">
+            <div className="mb-5">
+                <p className="eyebrow">Compete</p>
+                <h2 className="mt-3 text-3xl font-black uppercase tracking-[-0.04em]">Trip leaderboards</h2>
+            </div>
+            <div className="grid gap-8">
+                {leaderboards.map((board) => (
+                    <div key={board.id}>
+                        <div className="mb-3 flex items-end justify-between gap-4">
+                            <h3 className="text-lg font-black uppercase tracking-[-0.02em]">
+                                <Link href={board.url} className="hover:text-[var(--accent)]">
+                                    {board.name}
+                                </Link>
+                            </h3>
+                            <Link
+                                href={board.url}
+                                className="text-xs font-black uppercase tracking-[0.16em] text-[var(--text-muted)] hover:text-[var(--accent)]"
+                            >
+                                View trip →
+                            </Link>
+                        </div>
+                        {board.is_route ? (
+                            <RouteLeaderboard rows={board.standings} />
+                        ) : (
+                            <TripLeaderboard rows={board.standings} checkpointCount={board.checkpoint_count} />
+                        )}
+                    </div>
+                ))}
+            </div>
+        </section>
+    );
+}
+
 export default function Dashboard() {
-    const { auth, stats, cars, onboarding } = usePage().props;
+    const { auth, stats, cars, onboarding, gamification, leaderboards, referral } = usePage().props;
     return (
         <AuthenticatedLayout
             title="Dashboard"
@@ -124,6 +258,13 @@ export default function Dashboard() {
                     <StatCard index="02" label="Overdue" value={stats.overdue} tone="danger" />
                     <StatCard index="03" label="Due soon" value={stats.due_soon} tone="warning" />
                 </section>
+
+                <section className="mt-6 grid gap-4 lg:grid-cols-2">
+                    <Gamification gamification={gamification} />
+                    <ReferralCard referral={referral} />
+                </section>
+
+                <Leaderboards leaderboards={leaderboards} />
 
                 <section className="mt-12">
                     <div className="mb-5 flex items-end justify-between gap-5">

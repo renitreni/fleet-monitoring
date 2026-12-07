@@ -7,11 +7,24 @@ import EmptyState from '@/Components/EmptyState';
 import OilChangeStatus from '@/Components/OilChangeStatus';
 import OilChangeForm from '@/Components/OilChangeForm';
 import MileageUpdate from '@/Components/MileageUpdate';
+import HealthScore from '@/Components/HealthScore';
+import MaintenanceSection from '@/Components/MaintenanceSection';
+import CostSection from '@/Components/CostSection';
 
 const secondaryLinkClasses =
     'inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2';
 
-export default function Show({ car, recommendedInterval }) {
+export default function Show({
+    car,
+    recommendedInterval,
+    health,
+    maintenance,
+    maintenanceRecords,
+    fuelLogs,
+    costSummary,
+    yearlyCosts,
+    maintenanceTypes,
+}) {
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [showOilChangeForm, setShowOilChangeForm] = useState(false);
@@ -110,6 +123,20 @@ export default function Show({ car, recommendedInterval }) {
                     </div>
                 </div>
 
+                <section
+                    className="mt-6 overflow-hidden bg-white shadow-sm sm:rounded-lg"
+                    aria-labelledby="health-heading"
+                >
+                    <div className="border-b border-gray-200 px-6 py-4">
+                        <h3 id="health-heading" className="text-lg font-semibold text-gray-900">
+                            Car Health
+                        </h3>
+                    </div>
+                    <div className="p-6">
+                        <HealthScore health={health} />
+                    </div>
+                </section>
+
                 {/* Oil Change Tracking Section */}
                 <div className="mt-6 overflow-hidden bg-white shadow-sm sm:rounded-lg">
                     <div className="border-b border-gray-200 px-6 py-4">
@@ -180,6 +207,25 @@ export default function Show({ car, recommendedInterval }) {
                         )}
                     </div>
                 </div>
+
+                <section className="mt-6 overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                    <div className="border-b border-gray-200 px-6 py-4">
+                        <h3 className="text-lg font-semibold text-gray-900">Maintenance</h3>
+                    </div>
+                    <MaintenanceSection
+                        car={currentCar}
+                        types={maintenanceTypes}
+                        items={maintenance}
+                        records={maintenanceRecords}
+                    />
+                </section>
+
+                <section className="mt-6 overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                    <div className="border-b border-gray-200 px-6 py-4">
+                        <h3 className="text-lg font-semibold text-gray-900">Costs &amp; Fuel</h3>
+                    </div>
+                    <CostSection car={currentCar} summary={costSummary} yearly={yearlyCosts} fuelLogs={fuelLogs} />
+                </section>
 
                 {/* Oil Change Form Modal */}
                 {showOilChangeForm && (

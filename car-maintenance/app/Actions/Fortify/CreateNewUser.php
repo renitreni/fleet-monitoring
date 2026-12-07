@@ -3,6 +3,7 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\Services\ReferralService;
 use App\Services\UserNameChanges;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -14,7 +15,7 @@ class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules;
 
-    public function __construct(private UserNameChanges $nameChanges) {}
+    public function __construct(private UserNameChanges $nameChanges, private ReferralService $referrals) {}
 
     /**
      * Validate and create a newly registered user.
@@ -38,6 +39,9 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
+        $referrer = $this->referrals->referrerFor(session('referral_code'), $input['email']);
+        session()->forget('referral_code');
+
         return User::create([
             'name' => $this->nameChanges->displayName($input['name']),
             'normalized_name' => $this->nameChanges->normalizedName($input['name']),
@@ -45,6 +49,7 @@ class CreateNewUser implements CreatesNewUsers
             'country' => $input['country'],
             'password' => Hash::make($input['password']),
             'email_verified_at' => now(),
+            'referred_by_id' => $referrer?->id,
         ]);
     }
 }

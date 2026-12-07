@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\ReferralService;
 use App\Services\UserNameChanges;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,7 @@ class SocialAuthController extends Controller
     /**
      * Obtain the user information from the OAuth provider.
      */
-    public function callback(string $provider, UserNameChanges $nameChanges): RedirectResponse
+    public function callback(string $provider, UserNameChanges $nameChanges, ReferralService $referrals): RedirectResponse
     {
         $this->ensureProviderIsAllowed($provider);
 
@@ -62,6 +63,8 @@ class SocialAuthController extends Controller
                 ]);
             } else {
                 $name = $nameChanges->availableName($socialUser->getName() ?? $socialUser->getNickname() ?? 'OAuth User');
+                $referrer = $referrals->referrerFor(session('referral_code'), $socialUser->getEmail());
+                session()->forget('referral_code');
                 $user = User::create([
                     'name' => $name,
                     'normalized_name' => $nameChanges->normalizedName($name),
@@ -71,6 +74,7 @@ class SocialAuthController extends Controller
                     'provider_id' => $socialUser->getId(),
                     'password' => null,
                     'email_verified_at' => now(),
+                    'referred_by_id' => $referrer?->id,
                 ]);
 
                 event(new Registered($user));

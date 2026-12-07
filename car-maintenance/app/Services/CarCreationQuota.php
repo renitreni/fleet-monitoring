@@ -10,7 +10,20 @@ class CarCreationQuota
 {
     public function limit(User $user): ?int
     {
-        return $user->isPremium() ? null : config('plans.free_weekly_car_limit');
+        if ($user->isPremium()) {
+            return null;
+        }
+
+        return config('plans.free_weekly_car_limit') + $this->referralBonus($user);
+    }
+
+    /**
+     * Extra weekly car slots earned through qualified referrals.
+     */
+    public function referralBonus(User $user): int
+    {
+        return $user->referrals()->whereNotNull('referral_qualified_at')->count()
+            * (int) config('plans.referral_bonus_car_slots');
     }
 
     public function used(User $user): int

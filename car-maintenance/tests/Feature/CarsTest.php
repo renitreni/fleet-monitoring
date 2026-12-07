@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Car;
 use App\Models\CarCreation;
+use App\Models\FuelLog;
+use App\Models\MaintenanceRecord;
 use App\Models\OilSuggestion;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -408,5 +410,26 @@ class CarsTest extends TestCase
         $this->actingAs($user)->delete("/cars/{$car->id}")->assertStatus(403);
 
         $this->assertDatabaseHas('cars', ['id' => $car->id]);
+    }
+
+    public function test_show_page_includes_phase_two_props(): void
+    {
+        $user = User::factory()->create();
+        $car = Car::factory()->for($user)->create(['mileage_updated_at' => now()]);
+        MaintenanceRecord::factory()->for($car)->create(['type' => 'tires', 'performed_at' => now()->toDateString(), 'cost' => 100]);
+        FuelLog::factory()->for($car)->create(['filled_at' => now()->toDateString(), 'cost' => 40]);
+
+        $this->actingAs($user)->get(route('cars.show', ['car' => $car, 'year' => now()->year]))
+            ->assertInertia(fn ($page) => $page
+                ->component('Cars/Show')
+                ->has('health.score')
+                ->has('maintenance', 1)
+                ->has('maintenanceRecords', 1)
+                ->has('fuelLogs', 1)
+                ->where('costSummary.year', now()->year)
+                ->where('costSummary.total', 140)
+                ->has('costSummary.monthly', 12)
+                ->has('yearlyCosts', 1)
+                ->has('maintenanceTypes', 7));
     }
 }
