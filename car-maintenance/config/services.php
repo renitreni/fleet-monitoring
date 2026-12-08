@@ -39,6 +39,11 @@ return [
         'client_id' => env('ADSENSE_CLIENT_ID'),
     ],
 
+    'sms' => [
+        'webhook_url' => env('SMS_WEBHOOK_URL'),
+        'timeout' => (int) env('SMS_TIMEOUT', 10),
+    ],
+
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),

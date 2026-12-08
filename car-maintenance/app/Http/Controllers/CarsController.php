@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DocumentCategory;
 use App\Enums\MaintenanceType;
 use App\Http\Requests\StoreCarRequest;
 use App\Models\Car;
@@ -12,6 +13,7 @@ use App\Services\CarHealthScore;
 use App\Services\CostAnalytics;
 use App\Services\MaintenanceStatuses;
 use App\Services\NotificationService;
+use App\Services\PlanFeatures;
 use App\Services\ReferralService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -103,6 +105,7 @@ class CarsController extends Controller
         CarHealthScore $healthScore,
         MaintenanceStatuses $maintenanceStatuses,
         CostAnalytics $costAnalytics,
+        PlanFeatures $planFeatures,
     ): Response {
         $this->authorize('view', $car);
 
@@ -111,6 +114,7 @@ class CarsController extends Controller
         $suggestion = OilSuggestion::where('source_hash', OilSuggestion::sourceHashFor($car))->first();
 
         $year = (int) $request->integer('year', now()->year);
+        $canViewCostAnalytics = $planFeatures->costAnalytics($request->user());
 
         return inertia('Cars/Show', [
             'car' => $car,
@@ -144,8 +148,28 @@ class CarsController extends Controller
                     'liters' => $log->liters,
                     'cost' => $log->cost,
                 ]),
-            'costSummary' => $costAnalytics->forYear($car, $year),
-            'yearlyCosts' => $costAnalytics->yearly($car),
+            'costSummary' => $canViewCostAnalytics ? $costAnalytics->forYear($car, $year) : null,
+            'yearlyCosts' => $canViewCostAnalytics ? $costAnalytics->yearly($car) : [],
+            'canViewCostAnalytics' => $canViewCostAnalytics,
+            'documents' => $car->documents()->orderByDesc('created_at')->orderByDesc('id')->get()
+                ->map(fn ($document): array => [
+                    'id' => $document->id,
+                    'title' => $document->title,
+                    'category' => $document->category->value,
+                    'category_label' => $document->category->label(),
+                    'original_filename' => $document->original_filename,
+                    'size_bytes' => $document->size_bytes,
+                    'mime_type' => $document->mime_type,
+                    'expires_at' => $document->expires_at?->toDateString(),
+                    'notes' => $document->notes,
+                    'download_url' => route('cars.documents.download', [$car, $document]),
+                ]),
+            'canStoreDocuments' => $planFeatures->documentStorage($request->user()),
+            'documentCategories' => collect(DocumentCategory::cases())
+                ->map(fn (DocumentCategory $category): array => [
+                    'value' => $category->value,
+                    'label' => $category->label(),
+                ]),
             'maintenanceTypes' => collect(MaintenanceType::cases())
                 ->map(fn (MaintenanceType $type): array => [
                     'value' => $type->value,

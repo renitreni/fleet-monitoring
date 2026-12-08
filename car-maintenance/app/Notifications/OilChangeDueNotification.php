@@ -4,6 +4,8 @@ namespace App\Notifications;
 
 use App\Models\Car;
 use App\Models\OilChange;
+use App\Models\User;
+use App\Notifications\Channels\SmsChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -25,7 +27,13 @@ class OilChangeDueNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        $channels = ['mail'];
+
+        if ($notifiable instanceof User && $notifiable->sms_reminders && filled($notifiable->phone) && $notifiable->isPremium()) {
+            $channels[] = SmsChannel::class;
+        }
+
+        return $channels;
     }
 
     /**
@@ -52,6 +60,19 @@ class OilChangeDueNotification extends Notification
             ->line("Current mileage: {$this->car->current_mileage} km")
             ->action('View Car', route('cars.show', $this->car))
             ->line('Thank you for using Motologic!');
+    }
+
+    /**
+     * Get the SMS representation of the notification.
+     */
+    public function toSms(object $notifiable): string
+    {
+        $vehicle = "{$this->car->year} {$this->car->make} {$this->car->model}";
+        $deadline = $this->type === 'oil_change_overdue'
+            ? 'is overdue'
+            : "is due on {$this->oilChange->next_due_date->format('M j, Y')}";
+
+        return "Motologic: your oil change for the {$vehicle} {$deadline}.";
     }
 
     /**

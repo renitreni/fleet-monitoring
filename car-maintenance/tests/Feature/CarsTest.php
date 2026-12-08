@@ -414,7 +414,7 @@ class CarsTest extends TestCase
 
     public function test_show_page_includes_phase_two_props(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->premium()->create();
         $car = Car::factory()->for($user)->create(['mileage_updated_at' => now()]);
         MaintenanceRecord::factory()->for($car)->create(['type' => 'tires', 'performed_at' => now()->toDateString(), 'cost' => 100]);
         FuelLog::factory()->for($car)->create(['filled_at' => now()->toDateString(), 'cost' => 40]);

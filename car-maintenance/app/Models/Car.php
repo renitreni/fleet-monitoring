@@ -80,6 +80,14 @@ class Car extends Model
     }
 
     /**
+     * Get the stored documents for the car.
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
+    }
+
+    /**
      * Get the latest oil change for the car.
      */
     public function getLatestOilChangeAttribute(): ?OilChange

@@ -4,6 +4,8 @@ namespace App\Notifications;
 
 use App\Models\Car;
 use App\Models\MaintenanceRecord;
+use App\Models\User;
+use App\Notifications\Channels\SmsChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -23,7 +25,13 @@ class MaintenanceDueNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        $channels = ['mail'];
+
+        if ($notifiable instanceof User && $notifiable->sms_reminders && filled($notifiable->phone) && $notifiable->isPremium()) {
+            $channels[] = SmsChannel::class;
+        }
+
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -47,5 +55,19 @@ class MaintenanceDueNotification extends Notification
         }
 
         return $message->action('View Car', route('cars.show', $this->car));
+    }
+
+    /**
+     * Get the SMS representation of the notification.
+     */
+    public function toSms(object $notifiable): string
+    {
+        $label = $this->record->type->label();
+        $vehicle = "{$this->car->year} {$this->car->make} {$this->car->model}";
+        $deadline = $this->status === 'overdue'
+            ? 'is overdue'
+            : "is due on {$this->record->next_due_date->format('M j, Y')}";
+
+        return "Motologic: {$label} for the {$vehicle} {$deadline}.";
     }
 }

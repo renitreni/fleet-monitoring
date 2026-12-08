@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'normalized_name', 'email', 'email_verified_at', 'password', 'country', 'provider', 'provider_id', 'referred_by_id'])]
+#[Fillable(['name', 'normalized_name', 'email', 'email_verified_at', 'password', 'country', 'provider', 'provider_id', 'referred_by_id', 'premium_trial_ends_at', 'phone', 'sms_reminders'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -36,6 +36,8 @@ class User extends Authenticatable
             'is_trip_admin' => 'boolean',
             'name_change_history' => 'array',
             'password' => 'hashed',
+            'premium_trial_ends_at' => 'datetime',
+            'sms_reminders' => 'boolean',
             'referral_qualified_at' => 'datetime',
         ];
     }
@@ -63,6 +65,11 @@ class User extends Authenticatable
         return $this->hasMany(UserBadge::class);
     }
 
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
+    }
+
     public function referrer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'referred_by_id');
@@ -75,7 +82,15 @@ class User extends Authenticatable
 
     public function isPremium(): bool
     {
-        return $this->plan === 'premium';
+        return $this->plan === 'premium' || $this->hasActivePremiumTrial();
+    }
+
+    /**
+     * Whether a referral-earned premium trial is currently active.
+     */
+    public function hasActivePremiumTrial(): bool
+    {
+        return $this->premium_trial_ends_at !== null && $this->premium_trial_ends_at->isFuture();
     }
 
     /**

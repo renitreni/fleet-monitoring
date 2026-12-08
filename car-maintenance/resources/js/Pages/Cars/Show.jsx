@@ -10,6 +10,7 @@ import MileageUpdate from '@/Components/MileageUpdate';
 import HealthScore from '@/Components/HealthScore';
 import MaintenanceSection from '@/Components/MaintenanceSection';
 import CostSection from '@/Components/CostSection';
+import DocumentVault from '@/Components/DocumentVault';
 
 const secondaryLinkClasses =
     'inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2';
@@ -23,6 +24,9 @@ export default function Show({
     fuelLogs,
     costSummary,
     yearlyCosts,
+    documents,
+    documentCategories,
+    canStoreDocuments,
     maintenanceTypes,
 }) {
     const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -225,6 +229,26 @@ export default function Show({
                         <h3 className="text-lg font-semibold text-gray-900">Costs &amp; Fuel</h3>
                     </div>
                     <CostSection car={currentCar} summary={costSummary} yearly={yearlyCosts} fuelLogs={fuelLogs} />
+                </section>
+
+                <section
+                    className="mt-6 overflow-hidden bg-white shadow-sm sm:rounded-lg"
+                    aria-labelledby="documents-heading"
+                >
+                    <div className="border-b border-gray-200 px-6 py-4">
+                        <h3 id="documents-heading" className="text-lg font-semibold text-gray-900">
+                            Document Vault
+                        </h3>
+                        <p className="mt-1 text-sm text-gray-600">
+                            Store important files and receive reminders before they expire.
+                        </p>
+                    </div>
+                    <DocumentVault
+                        car={currentCar}
+                        documents={documents}
+                        categories={documentCategories}
+                        canStore={canStoreDocuments}
+                    />
                 </section>
 
                 {/* Oil Change Form Modal */}

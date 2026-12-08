@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountNotificationsController;
 use App\Http\Controllers\AccountPasswordController;
 use App\Http\Controllers\AdminAnalyticsController;
 use App\Http\Controllers\AdminBlogPostController;
@@ -11,11 +12,13 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CarMileageController;
 use App\Http\Controllers\CarsController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentsController;
 use App\Http\Controllers\FuelLogsController;
 use App\Http\Controllers\MaintenanceRecordsController;
 use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\OilChangesController;
 use App\Http\Controllers\OilSuggestionsController;
+use App\Http\Controllers\PremiumController;
 use App\Http\Controllers\RouteCatalogController;
 use App\Http\Controllers\SitePageController;
 use App\Http\Controllers\TripController;
@@ -137,6 +140,7 @@ Route::middleware(['guest'])->group(function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/premium', [PremiumController::class, 'show'])->name('premium.show');
     Route::get('/year-in-review', [YearInReviewController::class, 'show'])->name('year-review.show');
     Route::post('/year-in-review/share', [YearInReviewController::class, 'share'])
         ->middleware('throttle:10,1')->name('year-review.share');
@@ -146,6 +150,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/account', [AccountController::class, 'show'])->middleware(PrivateTripResponse::class)->name('account.show');
     Route::post('/account/password/email', [AccountPasswordController::class, 'store'])->middleware('throttle:5,1')->name('account.password.email');
     Route::put('/account/password', [AccountPasswordController::class, 'update'])->middleware('throttle:5,1')->name('account.password.update');
+    Route::put('/account/notifications', [AccountNotificationsController::class, 'update'])->name('account.notifications.update');
 
     Route::resource('cars', CarsController::class);
 
@@ -163,6 +168,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('cars.fuel-logs.store');
     Route::delete('cars/{car}/fuel-logs/{fuelLog}', [FuelLogsController::class, 'destroy'])
         ->name('cars.fuel-logs.destroy');
+
+    Route::post('cars/{car}/documents', [DocumentsController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('cars.documents.store');
+    Route::get('cars/{car}/documents/{document}/download', [DocumentsController::class, 'download'])
+        ->name('cars.documents.download');
+    Route::delete('cars/{car}/documents/{document}', [DocumentsController::class, 'destroy'])
+        ->name('cars.documents.destroy');
 
     Route::put('cars/{car}/mileage', [CarMileageController::class, 'update'])
         ->name('cars.mileage.update');

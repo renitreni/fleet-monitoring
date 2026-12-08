@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Notifications\PremiumTrialGrantedNotification;
 use Illuminate\Support\Str;
 
 class ReferralService
@@ -45,12 +46,46 @@ class ReferralService
     /**
      * Mark the user's referral as qualified (first car added) so the
      * referrer earns a bonus car slot. Runs once per referred user.
+     * Every configured number of qualified referrals also earns the
+     * referrer a premium trial.
      */
     public function qualify(User $user): void
     {
         if ($user->referred_by_id !== null && $user->referral_qualified_at === null) {
             $user->forceFill(['referral_qualified_at' => now()])->save();
+
+            $referrer = $user->referrer;
+
+            if ($referrer !== null) {
+                $this->grantPremiumTrialForMilestone($referrer);
+            }
         }
+    }
+
+    /**
+     * Extend the referrer's premium trial every time their qualified
+     * referral count reaches a multiple of the configured threshold.
+     */
+    private function grantPremiumTrialForMilestone(User $referrer): void
+    {
+        $threshold = (int) config('plans.referrals_per_premium_trial');
+
+        if ($threshold < 1) {
+            return;
+        }
+
+        $qualified = $this->qualifiedCount($referrer);
+
+        if ($qualified % $threshold !== 0) {
+            return;
+        }
+
+        $days = (int) config('plans.referral_premium_trial_days');
+        $base = $referrer->hasActivePremiumTrial() ? $referrer->premium_trial_ends_at : now();
+
+        $referrer->forceFill(['premium_trial_ends_at' => $base->copy()->addDays($days)])->save();
+
+        $referrer->notify(new PremiumTrialGrantedNotification($days, $referrer->premium_trial_ends_at));
     }
 
     /**

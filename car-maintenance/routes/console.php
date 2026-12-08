@@ -11,6 +11,8 @@ Schedule::command('oil-changes:check')->dailyAt('08:00');
 
 Schedule::command('maintenance:check')->dailyAt('08:15')->withoutOverlapping()->onOneServer();
 
+Schedule::command('documents:check')->dailyAt('08:20')->withoutOverlapping()->onOneServer();
+
 Schedule::command('engagement:send')->dailyAt('09:00')->withoutOverlapping()->onOneServer();
 
 Schedule::command('trips:prune-locations')->everyMinute()->withoutOverlapping();

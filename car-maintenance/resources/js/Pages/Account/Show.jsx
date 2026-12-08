@@ -1,10 +1,10 @@
-import { useForm, usePage } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Button from '@/Components/Button';
 import ErrorMessage from '@/Components/ErrorMessage';
 import Label from '@/Components/Label';
 
-export default function Show({ nameChangeQuota, passwordResetToken, passwordStatus }) {
+export default function Show({ nameChangeQuota, passwordResetToken, passwordStatus, smsPreferences }) {
     const user = usePage().props.auth.user;
     const form = useForm({
         name: user.name,
@@ -13,6 +13,10 @@ export default function Show({ nameChangeQuota, passwordResetToken, passwordStat
     });
     const emailForm = useForm({});
     const passwordForm = useForm({ password: '', password_confirmation: '' });
+    const notificationForm = useForm({
+        phone: smsPreferences.phone ?? '',
+        sms_reminders: smsPreferences.sms_reminders,
+    });
 
     function sendVerification(event) {
         event.preventDefault();
@@ -28,6 +32,11 @@ export default function Show({ nameChangeQuota, passwordResetToken, passwordStat
                 preserveScroll: true,
                 onFinish: () => passwordForm.reset(),
             });
+    }
+
+    function saveNotifications(event) {
+        event.preventDefault();
+        notificationForm.put('/account/notifications', { preserveScroll: true });
     }
 
     const limitReached = nameChangeQuota.remaining === 0;
@@ -107,6 +116,51 @@ export default function Show({ nameChangeQuota, passwordResetToken, passwordStat
                                 Save display name
                             </Button>
                             {form.recentlySuccessful && <p className="text-sm text-green-600">Display name updated.</p>}
+                        </div>
+                    </form>
+                </section>
+                <section className="mt-6 border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+                    <h2 className="text-2xl font-black uppercase">SMS reminders</h2>
+                    <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">
+                        Premium members can receive oil-change and maintenance reminders by text message.
+                    </p>
+                    {!smsPreferences.can_use_sms && (
+                        <p className="mt-4 text-sm text-[var(--text-muted)]">
+                            <Link href="/premium" className="font-bold text-[var(--accent)] hover:underline">
+                                Explore Premium
+                            </Link>{' '}
+                            to enable SMS delivery. You can still save your phone number now.
+                        </p>
+                    )}
+                    <form onSubmit={saveNotifications} className="mt-6 space-y-5">
+                        <div>
+                            <Label htmlFor="notification-phone" value="Phone number" />
+                            <input
+                                id="notification-phone"
+                                type="tel"
+                                autoComplete="tel"
+                                placeholder="+63 917 123 4567"
+                                maxLength={30}
+                                value={notificationForm.data.phone}
+                                onChange={(event) => notificationForm.setData('phone', event.target.value)}
+                                className="mt-2 w-full border border-[var(--border)] bg-[var(--background)] px-4 py-3 text-[var(--text)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+                            />
+                            <ErrorMessage message={notificationForm.errors.phone} />
+                        </div>
+                        <label className="flex items-start gap-3 text-sm font-semibold">
+                            <input
+                                type="checkbox"
+                                checked={notificationForm.data.sms_reminders}
+                                disabled={!smsPreferences.can_use_sms && !notificationForm.data.sms_reminders}
+                                onChange={(event) => notificationForm.setData('sms_reminders', event.target.checked)}
+                                className="mt-1 border-[var(--border)] text-[var(--accent)] focus:ring-[var(--accent)] disabled:opacity-50"
+                            />
+                            <span>Send due and overdue reminders by SMS</span>
+                        </label>
+                        <ErrorMessage message={notificationForm.errors.sms_reminders} />
+                        <div className="flex items-center gap-4">
+                            <Button processing={notificationForm.processing}>Save notification preferences</Button>
+                            {notificationForm.recentlySuccessful && <p className="text-sm text-green-600">Saved.</p>}
                         </div>
                     </form>
                 </section>

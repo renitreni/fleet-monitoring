@@ -100,7 +100,7 @@ class OilSuggestionsTest extends TestCase
 
     public function test_generate_calls_the_api_once_and_caches_the_result_forever(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->premium()->create();
         $car = $this->createCar($user);
 
         $payload = $this->suggestionPayload();
@@ -138,7 +138,7 @@ class OilSuggestionsTest extends TestCase
 
     public function test_cached_suggestions_are_shared_between_cars_with_the_same_specification(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->premium()->create();
         $firstCar = $this->createCar($user);
         $secondCar = $this->createCar($user);
 
@@ -168,7 +168,7 @@ class OilSuggestionsTest extends TestCase
 
     public function test_force_parameter_is_ignored_and_the_cache_is_used_forever(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->premium()->create();
         $car = $this->createCar($user);
 
         OilSuggestion::factory()->for($car)->create([
@@ -189,7 +189,7 @@ class OilSuggestionsTest extends TestCase
 
     public function test_failed_api_call_saves_nothing_and_flashes_an_error(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->premium()->create();
         $car = $this->createCar($user);
 
         $this->mock(OpenRouterService::class, function (Mockery\MockInterface $mock) {
@@ -206,7 +206,7 @@ class OilSuggestionsTest extends TestCase
 
     public function test_generate_endpoint_is_rate_limited(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->premium()->create();
         $car = $this->createCar($user);
 
         $this->mock(OpenRouterService::class, function (Mockery\MockInterface $mock) {

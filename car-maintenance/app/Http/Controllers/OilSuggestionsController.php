@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Car;
 use App\Models\OilSuggestion;
 use App\Services\OpenRouterService;
+use App\Services\PlanFeatures;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ class OilSuggestionsController extends Controller
     /**
      * Display the cached oil brand and specification suggestions for the car.
      */
-    public function index(Request $request, Car $car): Response
+    public function index(Request $request, Car $car, PlanFeatures $planFeatures): Response
     {
         $this->authorize('view', $car);
 
@@ -28,6 +29,7 @@ class OilSuggestionsController extends Controller
         return inertia('Cars/OilSuggestions', [
             'car' => $car->only(['id', 'make', 'model', 'year', 'country', 'current_mileage']),
             'suggestion' => $suggestion,
+            'canGenerate' => $planFeatures->aiSuggestions($request->user()),
         ]);
     }
 
@@ -39,9 +41,15 @@ class OilSuggestionsController extends Controller
      * unique specification. Cached results are served forever without any
      * additional API calls — there is intentionally no force-regenerate option.
      */
-    public function generate(Request $request, Car $car): RedirectResponse
+    public function generate(Request $request, Car $car, PlanFeatures $planFeatures): RedirectResponse
     {
         $this->authorize('view', $car);
+
+        abort_unless(
+            $planFeatures->aiSuggestions($request->user()),
+            403,
+            'AI oil suggestions are a Premium feature.'
+        );
 
         $sourceHash = OilSuggestion::sourceHashFor($car);
 

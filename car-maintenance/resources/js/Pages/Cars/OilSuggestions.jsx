@@ -13,7 +13,7 @@ function Spinner() {
     );
 }
 
-export default function OilSuggestions({ car, suggestion }) {
+export default function OilSuggestions({ car, suggestion, canGenerate }) {
     const [generating, setGenerating] = useState(false);
 
     const generate = () => {
@@ -211,18 +211,31 @@ export default function OilSuggestions({ car, suggestion }) {
                     <EmptyState
                         icon="🛢️"
                         title="No oil suggestions yet"
-                        description={`Get AI-generated oil and service-interval recommendations for your ${car.year} ${car.make} ${car.model}. Results are cached permanently for this vehicle specification, so the AI is only asked once.`}
+                        description={
+                            canGenerate
+                                ? `Get AI-generated oil and service-interval recommendations for your ${car.year} ${car.make} ${car.model}. Results are cached permanently for this vehicle specification, so the AI is only asked once.`
+                                : 'AI oil and service-interval recommendations are included with Motologic Premium.'
+                        }
                         action={
-                            <Button type="button" processing={generating} onClick={generate}>
-                                {generating ? (
-                                    <>
-                                        <Spinner />
-                                        <span className="ml-2">Getting suggestions…</span>
-                                    </>
-                                ) : (
-                                    'Get Maintenance Suggestions'
-                                )}
-                            </Button>
+                            canGenerate ? (
+                                <Button type="button" processing={generating} onClick={generate}>
+                                    {generating ? (
+                                        <>
+                                            <Spinner />
+                                            <span className="ml-2">Getting suggestions…</span>
+                                        </>
+                                    ) : (
+                                        'Get Maintenance Suggestions'
+                                    )}
+                                </Button>
+                            ) : (
+                                <Link
+                                    href="/premium"
+                                    className="inline-flex items-center border border-[var(--accent)] bg-[var(--accent)] px-4 py-2 text-xs font-black uppercase tracking-widest text-white"
+                                >
+                                    Explore Premium
+                                </Link>
+                            )
                         }
                     />
                 )}
