@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\BlogPost;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Tests\TestCase;
@@ -19,18 +20,34 @@ class GenerateAiBlogPostsTest extends TestCase
         Http::preventStrayRequests();
         config(['blog.ai.api_key' => 'test-nvidia-key']);
         $author = User::factory()->create(['is_blog_admin' => true]);
-        $requestNumber = 0;
+        $generationNumber = 0;
+        $titles = [
+            'How to Check Engine Oil on Level Ground',
+            'When to Replace Windshield Wiper Blades',
+            'A Practical Guide to Tire Tread Depth',
+            'Cleaning Battery Terminals Safely',
+            'Diagnosing a Weak Starter Motor',
+            'Why Cabin Air Filters Matter',
+            'Inspecting Coolant Hoses for Leaks',
+            'How to Test Brake Fluid Condition',
+            'Preparing a Car for Long Road Trips',
+            'Understanding Dashboard Warning Lights',
+        ];
         Http::fake([
-            'integrate.api.nvidia.com/v1/chat/completions' => function () use (&$requestNumber) {
-                $requestNumber++;
+            'integrate.api.nvidia.com/v1/chat/completions' => function (Request $request) use (&$generationNumber, $titles) {
+                if (str_contains($request['messages'][0]['content'], 'Verify and, when useful')) {
+                    return $this->apiReview();
+                }
+
+                $generationNumber++;
 
                 return Http::response([
                     'choices' => [
                         ['message' => ['content' => json_encode([
-                            'title' => "Automotive Maintenance Guide {$requestNumber}",
+                            'title' => $titles[$generationNumber - 1],
                             'excerpt' => 'Practical maintenance guidance to help owners make informed decisions about their vehicles.',
                             'body_markdown' => '## Practical guidance'.PHP_EOL.str_repeat('Reliable maintenance information for vehicle owners. ', 20),
-                            'seo_title' => "Maintenance Guide {$requestNumber}",
+                            'seo_title' => "Maintenance Guide {$generationNumber}",
                             'meta_description' => 'Learn practical maintenance checks and habits that support safer, more reliable vehicle ownership throughout the year.',
                             'tags' => ['Maintenance', 'Safety'],
                         ])]],
@@ -63,17 +80,17 @@ class GenerateAiBlogPostsTest extends TestCase
         $this->assertSame(['Motologic Editorial Team'], $posts->pluck('byline')->unique()->values()->all());
         $this->assertSame(['Maintenance', 'Safety'], $posts->first()->tags->pluck('name')->sort()->values()->all());
         $this->assertDatabaseHas('blog_posts', [
-            'title' => 'Automotive Maintenance Guide 1',
-            'slug' => 'automotive-maintenance-guide-1',
+            'title' => 'How to Check Engine Oil on Level Ground',
+            'slug' => 'how-to-check-engine-oil-on-level-ground',
             'created_by_automation' => true,
         ]);
-        Http::assertSentCount(10);
+        Http::assertSentCount(20);
 
         $this->artisan('blog:generate-ai')
             ->expectsOutput('Daily AI blog quota already reached (10).')
             ->assertSuccessful();
         $this->assertSame(10, BlogPost::count());
-        Http::assertSentCount(10);
+        Http::assertSentCount(20);
     }
 
     public function test_command_can_fill_a_partial_daily_quota_after_an_api_failure(): void
@@ -86,7 +103,8 @@ class GenerateAiBlogPostsTest extends TestCase
         Http::fake([
             'integrate.api.nvidia.com/v1/chat/completions' => Http::sequence()
                 ->push(['error' => 'Unavailable'], 503)
-                ->push($this->apiArticle()),
+                ->push($this->apiArticle())
+                ->push($this->apiReview()),
         ]);
 
         $this->artisan('blog:generate-ai --count=1')
@@ -102,6 +120,26 @@ class GenerateAiBlogPostsTest extends TestCase
             'status' => 'scheduled',
             'source' => 'nvidia',
         ]);
+        Http::assertSentCount(3);
+    }
+
+    public function test_command_rejects_a_title_that_overlaps_existing_content(): void
+    {
+        Http::preventStrayRequests();
+        config(['blog.ai.api_key' => 'test-nvidia-key']);
+        User::factory()->create(['is_blog_admin' => true]);
+        BlogPost::factory()->create(['title' => 'A Practical Maintenance Guide']);
+        Http::fake([
+            'integrate.api.nvidia.com/v1/chat/completions' => Http::sequence()
+                ->push($this->apiArticle())
+                ->push($this->apiReview()),
+        ]);
+
+        $this->artisan('blog:generate-ai --count=1')
+            ->expectsOutputToContain('AI article title is too similar to [A Practical Maintenance Guide]')
+            ->assertFailed();
+
+        $this->assertSame(1, BlogPost::count());
         Http::assertSentCount(2);
     }
 
@@ -125,6 +163,20 @@ class GenerateAiBlogPostsTest extends TestCase
             ->assertExitCode(2);
 
         $this->assertSame(0, BlogPost::count());
+    }
+
+    /** @return array<string, mixed> */
+    private function apiReview(): array
+    {
+        return [
+            'choices' => [
+                ['message' => ['content' => json_encode([
+                    'decision' => 'publish',
+                    'issues' => [],
+                    'article' => null,
+                ])]],
+            ],
+        ];
     }
 
     /** @return array<string, mixed> */

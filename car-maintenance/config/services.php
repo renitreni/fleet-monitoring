@@ -35,10 +35,6 @@ return [
         ],
     ],
 
-    'adsense' => [
-        'client_id' => env('ADSENSE_CLIENT_ID'),
-    ],
-
     'sms' => [
         'webhook_url' => env('SMS_WEBHOOK_URL'),
         'timeout' => (int) env('SMS_TIMEOUT', 10),

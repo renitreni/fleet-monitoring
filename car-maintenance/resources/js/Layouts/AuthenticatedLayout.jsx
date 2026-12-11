@@ -9,6 +9,7 @@ import ThemeToggle from '@/Components/ThemeToggle';
 const navigation = [
     { label: 'Dashboard', href: '/dashboard' },
     { label: 'My cars', href: '/cars' },
+    { label: 'Maintenance planner', href: '/maintenance-planner' },
     { label: 'Browse routes', href: '/routes' },
     { label: 'Blog', href: '/blog' },
 ];
@@ -26,6 +27,7 @@ export default function AuthenticatedLayout({ title, header, children }) {
               ...(user.is_blog_admin || user.is_trip_admin ? [{ label: 'Manage blog', href: '/admin/blog' }] : []),
           ]
         : [
+              { label: 'Maintenance planner', href: '/maintenance-planner' },
               { label: 'Browse routes', href: '/routes' },
               { label: 'Blog', href: '/blog' },
           ];

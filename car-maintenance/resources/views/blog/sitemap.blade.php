@@ -3,7 +3,10 @@
     <url>
         <loc>{{ route('blog.index') }}</loc>
     </url>
-    @foreach (['about', 'contact', 'privacy', 'terms'] as $sitePage)
+    <url>
+        <loc>{{ route('tools.maintenance-planner') }}</loc>
+    </url>
+    @foreach (['about', 'editorial', 'contact', 'privacy', 'terms'] as $sitePage)
         <url>
             <loc>{{ route($sitePage) }}</loc>
         </url>

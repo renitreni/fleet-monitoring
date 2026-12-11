@@ -60,7 +60,7 @@ class RecordPageView
             return false;
         }
 
-        if ($request->routeIs('login', 'register', 'social.*', 'blog.feed', 'blog.sitemap')) {
+        if ($request->routeIs('login', 'register', 'social.*', 'blog.feed', 'sitemap', 'blog.sitemap')) {
             return false;
         }
 

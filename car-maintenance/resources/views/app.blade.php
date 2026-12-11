@@ -39,15 +39,13 @@
         })();
     </script>
 
-    @if (config('services.adsense.client_id'))
-        <meta name="adsense-client" content="{{ config('services.adsense.client_id') }}">
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ config('services.adsense.client_id') }}" crossorigin="anonymous"></script>
-    @endif
+    <script data-cfasync="false" src="https://abscloud.org/1/a46a44bcb54b48d1e4c8cd792a51c90a"></script>
 
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.jsx'])
 </head>
 <body class="font-sans antialiased">
     @inertia
+    <script data-cfasync="false" src="https://bauval.org/14/f639aab369278bf851f7ad5ee2435ef8"></script>
 </body>
 </html>

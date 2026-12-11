@@ -37,12 +37,18 @@ export default function BlogShow({ post, related = [], preview = false }) {
             <article>
                 <header className="border-b border-[var(--border)] px-5 py-16 sm:px-8 lg:py-24">
                     <div className="mx-auto max-w-4xl">
-                        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                        <nav
+                            aria-label="Breadcrumb"
+                            className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-[var(--text-muted)]"
+                        >
                             <Link href="/" className="transition hover:text-[var(--accent)]">
                                 Home
                             </Link>
                             <span aria-hidden="true">/</span>
-                            <Link href={preview ? '/admin/blog' : '/blog'} className="transition hover:text-[var(--accent)]">
+                            <Link
+                                href={preview ? '/admin/blog' : '/blog'}
+                                className="transition hover:text-[var(--accent)]"
+                            >
                                 {preview ? 'Manage blog' : 'Blog'}
                             </Link>
                             <span aria-hidden="true">/</span>
@@ -61,10 +67,21 @@ export default function BlogShow({ post, related = [], preview = false }) {
                             <span>{post.reading_time} min read</span>
                             {!preview && (
                                 <span title="Counted once per browser session per day.">
-                                    {new Intl.NumberFormat('en-PH').format(post.views_count)} {post.views_count === 1 ? 'view' : 'views'}
+                                    {new Intl.NumberFormat('en-PH').format(post.views_count)}{' '}
+                                    {post.views_count === 1 ? 'view' : 'views'}
                                 </span>
                             )}
                         </div>
+                        {post.is_ai_assisted && (
+                            <p className="mt-5 max-w-3xl text-xs leading-6 text-[var(--text-muted)]">
+                                This article used AI drafting and Motologic’s automated verification process.
+                                Vehicle-specific requirements still come from your owner’s manual. Read our{' '}
+                                <Link href={post.editorial_url} className="text-[var(--accent)] underline">
+                                    editorial policy
+                                </Link>
+                                .
+                            </p>
+                        )}
                         {post.tags?.length > 0 && (
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {post.tags.map((tag) => (
@@ -94,14 +111,20 @@ export default function BlogShow({ post, related = [], preview = false }) {
                 <div className="mx-auto flex max-w-5xl gap-12 px-5 py-14 sm:px-8 lg:py-20">
                     {post.toc?.length > 1 && (
                         <aside className="hidden w-64 shrink-0 lg:block">
-                            <nav aria-label="Table of contents" className="sticky top-8 border border-[var(--border)] bg-[var(--surface)] p-5">
+                            <nav
+                                aria-label="Table of contents"
+                                className="sticky top-8 border border-[var(--border)] bg-[var(--surface)] p-5"
+                            >
                                 <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--text-muted)]">
                                     In this article
                                 </p>
                                 <ol className="mt-4 space-y-2 text-sm">
                                     {post.toc.map((item) => (
                                         <li key={item.id} className={item.level === 3 ? 'pl-4' : ''}>
-                                            <a href={`#${item.id}`} className="text-[var(--text-muted)] transition hover:text-[var(--accent)]">
+                                            <a
+                                                href={`#${item.id}`}
+                                                className="text-[var(--text-muted)] transition hover:text-[var(--accent)]"
+                                            >
                                                 {item.text}
                                             </a>
                                         </li>
@@ -112,6 +135,24 @@ export default function BlogShow({ post, related = [], preview = false }) {
                     )}
                     <div className="min-w-0 max-w-3xl flex-1">
                         <div className="blog-content" dangerouslySetInnerHTML={{ __html: post.body_html }} />
+                        {!preview && (
+                            <aside className="mt-12 border border-[var(--border)] bg-[var(--surface)] p-6">
+                                <p className="eyebrow">Put the guidance into practice</p>
+                                <h2 className="mt-3 text-2xl font-black uppercase tracking-tight">
+                                    Calculate your next oil change
+                                </h2>
+                                <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">
+                                    Use your service record, mileage, driving pattern, and manufacturer interval to
+                                    compare distance against time. The planner is free and does not require an account.
+                                </p>
+                                <Link
+                                    href="/maintenance-planner"
+                                    className="mt-5 inline-block text-xs font-black uppercase tracking-[0.14em] text-[var(--accent)]"
+                                >
+                                    Open the maintenance planner →
+                                </Link>
+                            </aside>
+                        )}
                         <div className="mt-16 border-t border-[var(--border)] pt-8">
                             <Link
                                 href={preview ? '/admin/blog' : '/blog'}

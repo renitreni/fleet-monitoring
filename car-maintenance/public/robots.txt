@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://motologic.tech/blog/sitemap.xml
+Sitemap: https://motologic.tech/sitemap.xml

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\BlogPost;
 use App\Models\BlogTag;
 use App\Models\User;
+use App\Services\BlogContentAuditor;
 use App\Services\NvidiaBlogGenerator;
 use Carbon\CarbonInterface;
 use Illuminate\Console\Attributes\Description;
@@ -20,7 +21,7 @@ use Throwable;
 #[Description('Generate and schedule the daily quota of automotive blog posts with NVIDIA AI')]
 class GenerateAiBlogPosts extends Command
 {
-    public function handle(NvidiaBlogGenerator $generator): int
+    public function handle(NvidiaBlogGenerator $generator, BlogContentAuditor $auditor): int
     {
         $requestedCount = $this->option('count');
 
@@ -49,14 +50,37 @@ class GenerateAiBlogPosts extends Command
         }
 
         $count = min($remainingQuota, $requestedCount === null ? $remainingQuota : (int) $requestedCount);
-        $excludedTitles = BlogPost::query()->latest('id')->limit(50)->pluck('title')->all();
+        $existingArticles = BlogPost::query()
+            ->latest('id')
+            ->limit(100)
+            ->get(['title', 'excerpt'])
+            ->map(fn (BlogPost $post): array => [
+                'title' => $post->title,
+                'excerpt' => $post->excerpt,
+            ])
+            ->all();
+        $excludedTitles = BlogPost::query()->orderByDesc('id')->pluck('title')->all();
         $created = 0;
 
         for ($index = 0; $index < $count; $index++) {
             try {
-                $article = $generator->generate($excludedTitles);
+                $article = $generator->generate($excludedTitles, $existingArticles);
+                $similarTitle = $auditor->closestMatch($article['title'], $excludedTitles);
+
+                if ($similarTitle !== null) {
+                    throw new RuntimeException(sprintf(
+                        'AI article title is too similar to [%s] (%.2f%% similarity); publication skipped.',
+                        $similarTitle['title'],
+                        $similarTitle['score'],
+                    ));
+                }
+
                 $post = $this->storeArticle($article, $authorId, $createdToday + $index);
                 $excludedTitles[] = $post->title;
+                $existingArticles[] = [
+                    'title' => $post->title,
+                    'excerpt' => $post->excerpt,
+                ];
                 $created++;
                 $this->info("Scheduled [{$post->title}] for {$post->publish_at->toDateTimeString()}.");
             } catch (Throwable $exception) {

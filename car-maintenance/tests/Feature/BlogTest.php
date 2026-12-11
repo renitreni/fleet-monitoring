@@ -178,6 +178,38 @@ class BlogTest extends TestCase
                 ->missing('recentPosts.0.body_markdown'));
     }
 
+    public function test_ai_assisted_article_links_to_the_editorial_policy(): void
+    {
+        $post = BlogPost::factory()->published()->create([
+            'source' => 'nvidia',
+            'created_by_automation' => true,
+        ]);
+
+        $this->get(route('blog.show', $post->slug))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Blog/Show')
+                ->where('post.is_ai_assisted', true)
+                ->where('post.editorial_url', route('editorial')));
+    }
+
+    public function test_editorial_policy_is_public(): void
+    {
+        $this->get(route('editorial'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Legal/Show')
+                ->where('page', 'editorial'));
+    }
+
+    public function test_blog_search_results_are_noindex(): void
+    {
+        BlogPost::factory()->published()->create(['title' => 'Unique oil filter inspection guide']);
+
+        $this->get(route('blog.index', ['q' => 'Unique']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Blog/Index')
+                ->where('noindex', true));
+    }
+
     public function test_unpublished_posts_return_not_found_to_the_public(): void
     {
         $draft = BlogPost::factory()->create();

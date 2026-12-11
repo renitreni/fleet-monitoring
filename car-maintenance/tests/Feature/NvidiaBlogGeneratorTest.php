@@ -16,11 +16,9 @@ class NvidiaBlogGeneratorTest extends TestCase
         Http::preventStrayRequests();
         config(['blog.ai.api_key' => 'test-nvidia-key']);
         Http::fake([
-            'integrate.api.nvidia.com/v1/chat/completions' => Http::response([
-                'choices' => [
-                    ['message' => ['content' => json_encode($this->validArticle())]],
-                ],
-            ]),
+            'integrate.api.nvidia.com/v1/chat/completions' => Http::sequence()
+                ->push(['choices' => [['message' => ['content' => json_encode($this->validArticle())]]]])
+                ->push($this->reviewResponse()),
         ]);
 
         $article = app(NvidiaBlogGenerator::class)->generate(['An existing article']);
@@ -30,7 +28,7 @@ class NvidiaBlogGeneratorTest extends TestCase
             return $request->url() === 'https://integrate.api.nvidia.com/v1/chat/completions'
                 && $request->hasHeader('Authorization', 'Bearer test-nvidia-key')
                 && $request['model'] === 'nvidia/nemotron-3.5-super-vl-120b-a12b'
-                && $request['temperature'] === 1
+                && $request['temperature'] === 1.0
                 && $request['top_p'] === 0.95
                 && $request['max_tokens'] === 16384
                 && $request['seed'] === 42
@@ -38,6 +36,68 @@ class NvidiaBlogGeneratorTest extends TestCase
                 && $request['chat_template_kwargs'] === ['enable_thinking' => true]
                 && str_contains($request['messages'][0]['content'], 'An existing article');
         });
+        Http::assertSent(function (Request $request): bool {
+            return $request->url() === 'https://integrate.api.nvidia.com/v1/chat/completions'
+                && $request['temperature'] === 0.2
+                && $request['top_p'] === 0.95
+                && $request['max_tokens'] === 16384
+                && $request['seed'] === 42
+                && $request['stream'] === false
+                && $request['chat_template_kwargs'] === ['enable_thinking' => true]
+                && str_contains($request['messages'][0]['content'], 'Return only one JSON object with exactly these keys: decision, issues, article.');
+        });
+    }
+
+    public function test_revises_an_article_and_requires_final_verification(): void
+    {
+        Http::preventStrayRequests();
+        config(['blog.ai.api_key' => 'test-nvidia-key']);
+        $revisedArticle = $this->validArticle();
+        $revisedArticle['title'] = 'How to Check Engine Oil on Level Ground';
+        Http::fake([
+            'integrate.api.nvidia.com/v1/chat/completions' => Http::sequence()
+                ->push(['choices' => [['message' => ['content' => json_encode($this->validArticle())]]]])
+                ->push($this->reviewResponse('revise', $revisedArticle))
+                ->push($this->reviewResponse()),
+        ]);
+
+        $article = app(NvidiaBlogGenerator::class)->generate();
+
+        $this->assertSame($revisedArticle, $article);
+        Http::assertSentCount(3);
+    }
+
+    public function test_rejects_an_article_that_fails_verification(): void
+    {
+        Http::preventStrayRequests();
+        Sleep::fake();
+        config(['blog.ai.api_key' => 'test-nvidia-key', 'blog.ai.attempts' => 1]);
+        Http::fake([
+            'integrate.api.nvidia.com/v1/chat/completions' => Http::sequence()
+                ->push(['choices' => [['message' => ['content' => json_encode($this->validArticle())]]]])
+                ->push($this->reviewResponse('reject')),
+        ]);
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('NVIDIA verification rejected the article: Duplicate topic');
+
+        app(NvidiaBlogGenerator::class)->generate();
+    }
+
+    public function test_rejects_a_revision_that_fails_final_verification(): void
+    {
+        Http::preventStrayRequests();
+        Sleep::fake();
+        config(['blog.ai.api_key' => 'test-nvidia-key', 'blog.ai.attempts' => 1]);
+        Http::fake([
+            'integrate.api.nvidia.com/v1/chat/completions' => Http::sequence()
+                ->push(['choices' => [['message' => ['content' => json_encode($this->validArticle())]]]])
+                ->push($this->reviewResponse('revise', $this->validArticle()))
+                ->push($this->reviewResponse('reject')),
+        ]);
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('NVIDIA final verification did not approve the revised article: Duplicate topic');
+
+        app(NvidiaBlogGenerator::class)->generate();
     }
 
     public function test_rejects_an_api_error_response(): void
@@ -62,13 +122,14 @@ class NvidiaBlogGeneratorTest extends TestCase
         Http::fake([
             'integrate.api.nvidia.com/v1/chat/completions' => Http::sequence()
                 ->push(['choices' => [['message' => ['content' => ''], 'finish_reason' => 'length']]])
-                ->push(['choices' => [['message' => ['content' => json_encode($this->validArticle())]]]]),
+                ->push(['choices' => [['message' => ['content' => json_encode($this->validArticle())]]]])
+                ->push($this->reviewResponse()),
         ]);
 
         $article = app(NvidiaBlogGenerator::class)->generate();
 
         $this->assertSame($this->validArticle(), $article);
-        Http::assertSentCount(2);
+        Http::assertSentCount(3);
         Sleep::assertSleptTimes(1);
     }
 
@@ -118,6 +179,20 @@ class NvidiaBlogGeneratorTest extends TestCase
         $this->expectExceptionMessage('NVIDIA API key is not configured. Set NVIDIA_API_KEY.');
 
         app(NvidiaBlogGenerator::class)->generate();
+    }
+
+    /** @return array<string, mixed> */
+    private function reviewResponse(string $decision = 'publish', ?array $article = null): array
+    {
+        return [
+            'choices' => [
+                ['message' => ['content' => json_encode([
+                    'decision' => $decision,
+                    'issues' => $decision === 'reject' ? ['Duplicate topic'] : [],
+                    'article' => $article,
+                ])]],
+            ],
+        ];
     }
 
     /** @return array{title: string, excerpt: string, body_markdown: string, seo_title: string, meta_description: string, tags: array<int, string>} */

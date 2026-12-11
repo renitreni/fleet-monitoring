@@ -7,7 +7,7 @@ use Inertia\Response;
 
 class SitePageController extends Controller
 {
-    public const PAGES = ['about', 'contact', 'privacy', 'terms'];
+    public const PAGES = ['about', 'editorial', 'contact', 'privacy', 'terms'];
 
     public function __invoke(string $page): Response
     {
@@ -17,7 +17,7 @@ class SitePageController extends Controller
             'page' => $page,
             'url' => route($page),
             'contactEmail' => config('app.contact_email'),
-            'updatedAt' => '2026-12-01',
+            'updatedAt' => $page === 'editorial' ? '2026-12-11' : '2026-12-01',
         ]);
     }
 }

@@ -1,7 +1,10 @@
 import { Link } from '@inertiajs/react';
 
 const links = [
+    ['/maintenance-planner', 'Maintenance Planner'],
+    ['/blog', 'Blog'],
     ['/about', 'About'],
+    ['/editorial', 'Editorial Policy'],
     ['/contact', 'Contact'],
     ['/privacy', 'Privacy Policy'],
     ['/terms', 'Terms'],

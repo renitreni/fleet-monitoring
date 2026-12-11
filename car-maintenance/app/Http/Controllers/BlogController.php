@@ -55,7 +55,7 @@ class BlogController extends Controller
                 ? route('blog.index', ['q' => $search])
                 : ($page > 1 ? route('blog.index', ['page' => $page]) : route('blog.index')),
             'pageTitle' => $search !== '' ? "Search: {$search}" : ($page > 1 ? "Blog — Page {$page}" : 'Blog'),
-            'noindex' => $search !== '' && $posts->total() === 0,
+            'noindex' => $search !== '',
             'searchQuery' => $search,
             'heading' => null,
         ]);
@@ -179,6 +179,8 @@ class BlogController extends Controller
             'toc' => $post->toc ?? [],
             'seo_title' => $post->seo_title ?: $post->title,
             'meta_description' => $post->metaDescription(),
+            'is_ai_assisted' => $post->created_by_automation || $post->source === 'nvidia',
+            'editorial_url' => route('editorial'),
         ];
     }
 

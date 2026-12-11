@@ -114,6 +114,9 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                                     {link.label}
                                 </a>
                             ))}
+                            <Link href="/maintenance-planner" className="transition hover:text-white">
+                                Planner
+                            </Link>
                             <Link href="/routes" className="transition hover:text-white">
                                 Browse routes
                             </Link>
@@ -171,6 +174,13 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                                         {link.label}
                                     </a>
                                 ))}
+                                <Link
+                                    href="/maintenance-planner"
+                                    onClick={() => setMenuOpen(false)}
+                                    className="transition hover:text-white"
+                                >
+                                    Maintenance planner
+                                </Link>
                                 <Link
                                     href="/routes"
                                     onClick={() => setMenuOpen(false)}
@@ -394,6 +404,48 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="planner"
+                        className="border-y border-[var(--border)] bg-[var(--surface)] px-5 py-20 sm:px-8 lg:px-12"
+                    >
+                        <div className="mx-auto grid max-w-[1384px] gap-10 lg:grid-cols-[1fr_.8fr] lg:items-center">
+                            <div>
+                                <p className="eyebrow">Free public tool</p>
+                                <h2 className="mt-5 text-4xl font-black uppercase leading-[0.95] tracking-tight sm:text-6xl">
+                                    Your next oil change,
+                                    <br />
+                                    calculated from real records.
+                                </h2>
+                                <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--text-muted)]">
+                                    Enter your last service, current mileage, daily driving, and manufacturer interval.
+                                    The planner compares distance against time and gives you a printable workshop
+                                    checklist—no account required.
+                                </p>
+                                <Link
+                                    href="/maintenance-planner"
+                                    className="mt-8 inline-block bg-[var(--accent)] px-6 py-4 text-xs font-black uppercase tracking-widest text-white"
+                                >
+                                    Open maintenance planner →
+                                </Link>
+                            </div>
+                            <div className="grid grid-cols-2 gap-px bg-[var(--border)] border border-[var(--border)]">
+                                {[
+                                    ['10,000 km', 'Distance interval'],
+                                    ['12 months', 'Time interval'],
+                                    ['Earlier one', 'Service trigger'],
+                                    ['Your manual', 'Final authority'],
+                                ].map(([value, label]) => (
+                                    <div key={label} className="bg-[var(--background)] p-6 sm:p-8">
+                                        <p className="text-2xl font-black tracking-tight">{value}</p>
+                                        <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                                            {label}
+                                        </p>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     </section>
@@ -642,9 +694,11 @@ export default function Welcome({ publicTrips = [], recentPosts = [] }) {
                     </div>
                     <div className="flex flex-wrap gap-7 text-xs font-bold uppercase tracking-[0.12em] text-white/55">
                         <a href="#platform">Platform</a>
+                        <Link href="/maintenance-planner">Planner</Link>
                         <Link href="/routes">Browse routes</Link>
                         <Link href="/blog">Blog</Link>
                         <Link href="/about">About</Link>
+                        <Link href="/editorial">Editorial policy</Link>
                         <Link href="/contact">Contact</Link>
                         <Link href="/privacy">Privacy</Link>
                         <Link href="/terms">Terms</Link>
