@@ -46,6 +46,16 @@
 </head>
 <body class="font-sans antialiased">
     @inertia
+    <footer class="border-t border-white/10 bg-[#090b0d] px-5 py-4 text-center text-xs font-bold uppercase tracking-[0.12em]">
+        <a
+            href="https://araplhn.org/4/b3aa8f36f2907e0fa650b6304919a599"
+            target="_blank"
+            rel="sponsored nofollow noopener noreferrer"
+            class="inline-flex min-h-11 items-center text-white/55 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+        >
+            Sponsored offer
+        </a>
+    </footer>
     <script data-cfasync="false" src="https://bauval.org/14/f639aab369278bf851f7ad5ee2435ef8"></script>
 </body>
 </html>
